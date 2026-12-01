@@ -1621,4 +1621,39 @@ a { color: inherit; }
 .application-card .row-actions { flex-wrap: wrap; }
 .application-card .row-actions { margin-inline-start: auto; }
 
+/* Password reveal + Caps Lock hint, mirroring the public login modal */
+.password-field { position: relative; display: block; width: 100%; }
+.password-field input { padding-inline-end: 46px; }
+.pw-toggle {
+    position: absolute;
+    inset-inline-end: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--a-muted);
+    cursor: pointer;
+    transition: color 0.2s ease, background 0.2s ease;
+}
+.pw-toggle svg { width: 18px; height: 18px; display: block; }
+.pw-toggle:hover { color: var(--a-primary-light); background: var(--a-card); }
+.pw-toggle:focus-visible { outline: 2px solid var(--a-primary); outline-offset: 2px; }
+.pw-toggle[aria-pressed="true"] { color: var(--a-primary-light); }
+.pw-toggle[aria-pressed="true"] .pw-slash { display: none; }
+.admin-caps {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 7px;
+    font-size: 0.8rem;
+    color: var(--a-accent);
+}
+.admin-caps[hidden] { display: none; }
+.admin-caps svg { width: 14px; height: 14px; flex-shrink: 0; }
 

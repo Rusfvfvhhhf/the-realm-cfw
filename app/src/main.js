@@ -1303,6 +1303,80 @@ function renderSite(site) {
 
 /* ---------- login ---------- */
 
+/* ---------- password field helpers ---------- */
+
+const passwordRevealTimers = new WeakMap();
+
+function setPasswordVisible(field, visible) {
+  if (!field) return;
+  const wrapper = field.closest('.password-field');
+  const toggle = wrapper ? wrapper.querySelector('.pw-toggle') : null;
+  field.type = visible ? 'text' : 'password';
+  if (toggle) {
+    toggle.setAttribute('aria-pressed', visible ? 'true' : 'false');
+    const label = visible ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور';
+    toggle.setAttribute('aria-label', label);
+    toggle.setAttribute('title', label);
+  }
+}
+
+function hidePassword(field) {
+  if (!field) return;
+  setPasswordVisible(field, false);
+  const timer = passwordRevealTimers.get(field);
+  if (timer) {
+    clearTimeout(timer);
+    passwordRevealTimers.delete(field);
+  }
+}
+
+function bindPasswordField(field) {
+  if (!field || field.dataset.pwBound === '1') return;
+  field.dataset.pwBound = '1';
+  const wrapper = field.closest('.password-field');
+  const toggle = wrapper ? wrapper.querySelector('.pw-toggle') : null;
+  const capsHint = wrapper
+    ? (wrapper.parentElement && wrapper.parentElement.querySelector('[data-caps-hint]'))
+    : null;
+
+  if (toggle) {
+    toggle.addEventListener('click', () => {
+      const visible = field.type !== 'text';
+      setPasswordVisible(field, visible);
+      field.focus({ preventScroll: true });
+      /* Never leave a secret on screen for long: it re-hides itself. */
+      const existing = passwordRevealTimers.get(field);
+      if (existing) clearTimeout(existing);
+      if (visible) {
+        passwordRevealTimers.set(field, setTimeout(() => hidePassword(field), 15000));
+      }
+    });
+  }
+
+  const syncCaps = (event) => {
+    if (!capsHint) return;
+    let on = false;
+    try {
+      on = Boolean(event.getModifierState && event.getModifierState('CapsLock'));
+    } catch {
+      on = false;
+    }
+    capsHint.hidden = !on;
+  };
+  field.addEventListener('keydown', syncCaps);
+  field.addEventListener('keyup', syncCaps);
+  field.addEventListener('blur', () => {
+    if (capsHint) capsHint.hidden = true;
+  });
+}
+
+function bindPasswordFields() {
+  document.querySelectorAll('input[type="password"], .pw-toggle').forEach((node) => {
+    const field = node.matches('input') ? node : document.getElementById(node.dataset.passwordToggle);
+    bindPasswordField(field);
+  });
+}
+
 function openLoginModal() {
   const modal = byId('admin-login-modal');
   if (!modal) return;
@@ -1311,6 +1385,7 @@ function openLoginModal() {
   const input = byId('admin-password');
   const error = byId('admin-login-error');
   if (error) error.hidden = true;
+  hidePassword(input);
   if (input) {
     input.value = '';
     setTimeout(() => input.focus(), 30);
@@ -1322,6 +1397,7 @@ function closeLoginModal() {
   if (!modal) return;
   modal.hidden = true;
   document.body.classList.remove('modal-open');
+  hidePassword(byId('admin-password'));
 }
 
 async function checkSession() {
@@ -1344,6 +1420,7 @@ async function checkSession() {
 }
 
 function setupAdminEntry() {
+  bindPasswordFields();
   const button = byId('admin-entry');
   if (!button) return;
   button.addEventListener('click', async () => {

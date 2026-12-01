@@ -2747,7 +2747,75 @@ function bindSectionsEditor() {
 
 /* ---------- static bindings ---------- */
 
+/* Same reveal + Caps Lock helpers as the public login, reused for every
+   password input in the dashboard. */
+const passwordRevealTimers = new WeakMap();
+
+function setPasswordVisible(field, visible) {
+  if (!field) return;
+  const wrapper = field.closest('.password-field');
+  const toggle = wrapper ? wrapper.querySelector('.pw-toggle') : null;
+  field.type = visible ? 'text' : 'password';
+  if (toggle) {
+    toggle.setAttribute('aria-pressed', visible ? 'true' : 'false');
+    const label = visible ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور';
+    toggle.setAttribute('aria-label', label);
+    toggle.setAttribute('title', label);
+  }
+}
+
+function hidePasswordField(field) {
+  if (!field) return;
+  setPasswordVisible(field, false);
+  const timer = passwordRevealTimers.get(field);
+  if (timer) {
+    clearTimeout(timer);
+    passwordRevealTimers.delete(field);
+  }
+}
+
+function bindPasswordInputs() {
+  document.querySelectorAll('.password-field input[type="password"], .pw-toggle').forEach((node) => {
+    const field = node.matches('input') ? node : document.getElementById(node.dataset.passwordToggle);
+    if (!field || field.dataset.pwBound === '1') return;
+    field.dataset.pwBound = '1';
+    const wrapper = field.closest('.password-field');
+    const toggle = wrapper ? wrapper.querySelector('.pw-toggle') : null;
+    const capsHint = wrapper
+      ? (wrapper.parentElement && wrapper.parentElement.querySelector('[data-caps-hint]'))
+      : null;
+
+    if (toggle) {
+      toggle.addEventListener('click', () => {
+        const visible = field.type !== 'text';
+        setPasswordVisible(field, visible);
+        field.focus({ preventScroll: true });
+        const existing = passwordRevealTimers.get(field);
+        if (existing) clearTimeout(existing);
+        if (visible) passwordRevealTimers.set(field, setTimeout(() => hidePasswordField(field), 15000));
+      });
+    }
+
+    const syncCaps = (event) => {
+      if (!capsHint) return;
+      let on = false;
+      try {
+        on = Boolean(event.getModifierState && event.getModifierState('CapsLock'));
+      } catch {
+        on = false;
+      }
+      capsHint.hidden = !on;
+    };
+    field.addEventListener('keydown', syncCaps);
+    field.addEventListener('keyup', syncCaps);
+    field.addEventListener('blur', () => {
+      if (capsHint) capsHint.hidden = true;
+    });
+  });
+}
+
 function bindStatic() {
+  bindPasswordInputs();
   document.querySelectorAll('.admin-tab').forEach((tab) => {
     tab.addEventListener('click', () => setTab(tab.dataset.tab));
   });
@@ -2988,6 +3056,7 @@ function showLogin() {
   const input = $('admin-login-password');
   if (input) {
     input.value = '';
+    hidePasswordField(input);
     setTimeout(() => input.focus(), 40);
   }
 }
