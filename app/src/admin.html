@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="base-path" content="__BASE_PATH__">
+    <meta name="robots" content="noindex, nofollow">
+    <title>لوحة التحكم — The Realm Cfw</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <style>/*__STYLES__*/</style>
+</head>
+<body>
+    <div class="admin-loading" id="admin-loading">
+        <span class="spinner" aria-hidden="true"></span>
+        <p>جارٍ تحميل لوحة التحكم…</p>
+    </div>
+
+    <div class="admin-login" id="admin-login" hidden>
+        <form class="admin-login-card" id="admin-login-form">
+            <div class="admin-login-logo">
+                <img src="logo.svg" alt="" id="admin-login-logo">
+            </div>
+            <h1>لوحة التحكم</h1>
+            <p class="admin-login-subtitle">أدخل كلمة مرور الإدارة للمتابعة.</p>
+            <div class="admin-field">
+                <label for="admin-login-password">كلمة المرور</label>
+                <input id="admin-login-password" type="password" autocomplete="current-password" required>
+            </div>
+            <p class="form-error" id="admin-login-error" role="alert" hidden></p>
+            <button type="submit" class="admin-btn primary full" id="admin-login-submit">دخول</button>
+            <a class="admin-login-back" href="./">العودة إلى الموقع</a>
+        </form>
+    </div>
+
+    <div class="admin-app" id="admin-app" hidden>
+        <header class="admin-topbar">
+            <div class="admin-brand">
+                <img src="logo.svg" alt="" id="admin-logo">
+                <div>
+                    <strong id="admin-site-name">The Realm Cfw</strong>
+                    <span>لوحة التحكم</span>
+                </div>
+            </div>
+            <div class="admin-topbar-actions">
+                <span class="dirty-badge" id="dirty-badge" hidden>تغييرات غير محفوظة</span>
+                <a class="admin-btn ghost" id="view-site" href="./" target="_blank" rel="noopener">عرض الموقع</a>
+                <button type="button" class="admin-btn ghost" id="logout-btn">تسجيل الخروج</button>
+                <button type="button" class="admin-btn primary" id="save-btn" disabled>
+                    <span class="btn-label">حفظ</span>
+                </button>
+            </div>
+        </header>
+
+        <div class="admin-layout">
+            <aside class="admin-sidebar" aria-label="أقسام لوحة التحكم">
+                <nav id="admin-tabs">
+                    <button type="button" class="admin-tab active" data-tab="general">عام</button>
+                    <button type="button" class="admin-tab" data-tab="rules">القوانين</button>
+                    <button type="button" class="admin-tab" data-tab="store">المتجر</button>
+                    <button type="button" class="admin-tab" data-tab="servers">السيرفرات</button>
+                    <button type="button" class="admin-tab" data-tab="founders">المؤسسين</button>
+                    <button type="button" class="admin-tab" data-tab="activation">التفعيل</button>
+                    <button type="button" class="admin-tab" data-tab="applications">
+                        طلبات التفعيل
+                        <span class="tab-badge" id="applications-count" hidden></span>
+                    </button>
+                    <button type="button" class="admin-tab" data-tab="customization">التخصيص</button>
+                </nav>
+            </aside>
+
+            <main class="admin-main">
+                <div class="admin-alert" id="default-password-banner" hidden>
+                    <strong>تنبيه أمني:</strong>
+                    <span>كلمة المرور ما تزال الافتراضية. غيّرها الآن من تبويب «عام».</span>
+                </div>
+
+                <section class="admin-panel active" data-panel="general">
+                    <div class="panel-head">
+                        <div>
+                            <h2>عام</h2>
+                            <p>بيانات الموقع الأساسية والهوية البصرية وكلمة المرور.</p>
+                        </div>
+                    </div>
+
+                    <div class="admin-card">
+                        <h3>بيانات الموقع</h3>
+                        <div class="admin-grid">
+                            <div class="admin-field">
+                                <label for="general-site-name">اسم الموقع</label>
+                                <input id="general-site-name" data-field="general.siteName" type="text" maxlength="120">
+                            </div>
+                            <div class="admin-field">
+                                <label for="general-discord">رابط سيرفر Discord</label>
+                                <input id="general-discord" data-field="general.discordUrl" type="url" placeholder="https://discord.gg/..." dir="ltr">
+                                <small>يُستخدم في زر الواجهة وأزرار الوظائف والفوتر.</small>
+                            </div>
+                            <div class="admin-field span-2">
+                                <label for="general-description">وصف الموقع</label>
+                                <textarea id="general-description" data-field="general.description" rows="4" maxlength="4000"></textarea>
+                                <small>يظهر في الواجهة الرئيسية ووصف الصفحة لمحركات البحث.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="admin-card">
+                        <h3>الهوية البصرية</h3>
+                        <div class="admin-grid two">
+                            <div class="image-field">
+                                <div class="image-preview round">
+                                    <img id="general-logo-preview" alt="معاينة الشعار">
+                                </div>
+                                <div class="image-controls">
+                                    <strong>شعار الموقع</strong>
+                                    <small>صورة دائرية في الهيدر والواجهة. PNG أو JPEG أو WebP أو GIF بحجم أقصى 5MB.</small>
+                                    <div class="image-actions">
+                                        <label class="admin-btn ghost file-btn">
+                                            اختيار صورة
+                                            <input type="file" id="general-logo-file" accept="image/png,image/jpeg,image/webp,image/gif">
+                                        </label>
+                                        <button type="button" class="admin-btn danger-ghost" id="general-logo-remove">إزالة</button>
+                                    </div>
+                                    <span class="upload-status" id="general-logo-status" hidden>جارٍ الرفع…</span>
+                                </div>
+                            </div>
+
+                            <div class="image-field">
+                                <div class="image-preview wide">
+                                    <img id="general-banner-preview" alt="معاينة البانر">
+                                </div>
+                                <div class="image-controls">
+                                    <strong>صورة البانر الرئيسية</strong>
+                                    <small>خلفية قسم الواجهة الرئيسية. يُفضّل صورة عريضة عالية الجودة.</small>
+                                    <div class="image-actions">
+                                        <label class="admin-btn ghost file-btn">
+                                            اختيار صورة
+                                            <input type="file" id="general-banner-file" accept="image/png,image/jpeg,image/webp,image/gif">
+                                        </label>
+                                        <button type="button" class="admin-btn danger-ghost" id="general-banner-remove">إزالة</button>
+                                    </div>
+                                    <span class="upload-status" id="general-banner-status" hidden>جارٍ الرفع…</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="admin-card">
+                        <h3>كلمة مرور لوحة التحكم</h3>
+                        <p class="card-note">تُحفظ كلمة المرور مشفّرة (scrypt) ولا يمكن استرجاعها، فقط تغييرها. تغييرها يُنهي الجلسات الأخرى.</p>
+                        <form id="password-form" class="admin-grid password-grid" autocomplete="off">
+                            <div class="admin-field">
+                                <label for="current-password">كلمة المرور الحالية</label>
+                                <input id="current-password" type="password" autocomplete="current-password" required>
+                            </div>
+                            <div class="admin-field">
+                                <label for="new-password">كلمة المرور الجديدة</label>
+                                <input id="new-password" type="password" autocomplete="new-password" minlength="8" required>
+                            </div>
+                            <div class="admin-field">
+                                <label for="confirm-password">تأكيد كلمة المرور</label>
+                                <input id="confirm-password" type="password" autocomplete="new-password" minlength="8" required>
+                            </div>
+                            <div class="admin-field password-action">
+                                <button type="submit" class="admin-btn primary" id="password-submit">تغيير كلمة المرور</button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <section class="admin-panel" data-panel="rules">
+                    <div class="panel-head">
+                        <div>
+                            <h2>القوانين</h2>
+                            <p>أنشئ قوائم قوانين متعددة (مثل السيرفر والرول بلي)، وداخل كل قائمة أضف الفئات والقوانين. الترقيم تلقائي لكل قائمة.</p>
+                        </div>
+                        <div class="panel-actions">
+                            <button type="button" class="admin-btn ghost" id="add-rule-group">+ قائمة قوانين</button>
+                            <button type="button" class="admin-btn primary" id="add-rule-category">+ إضافة فئة</button>
+                        </div>
+                    </div>
+                    <div class="rules-groups" id="rules-groups"></div>
+                    <div class="group-editor" id="rules-group-editor"></div>
+                    <div class="editor-list" id="rules-editor"></div>
+                </section>
+
+                <section class="admin-panel" data-panel="store">
+                    <div class="panel-head">
+                        <div>
+                            <h2>المتجر</h2>
+                            <p>أضف المنتجات وحدد السعر ورابط الشراء والصورة.</p>
+                        </div>
+                        <button type="button" class="admin-btn primary" id="add-product">+ إضافة منتج</button>
+                    </div>
+                    <div class="editor-list" id="store-editor"></div>
+                </section>
+
+                <section class="admin-panel" data-panel="servers">
+                    <div class="panel-head">
+                        <div>
+                            <h2>السيرفرات</h2>
+                            <p>أضف السيرفرات التي تظهر في قسم السيرفرات والقائمة المنسدلة.</p>
+                        </div>
+                        <button type="button" class="admin-btn primary" id="add-server">+ إضافة سيرفر</button>
+                    </div>
+                    <div class="editor-list" id="servers-editor"></div>
+                </section>
+
+                <section class="admin-panel" data-panel="founders">
+                    <div class="panel-head">
+                        <div>
+                            <h2>المؤسسين</h2>
+                            <p>أضف المؤسسين مع المنصب واسم مستخدم Discord والصورة.</p>
+                        </div>
+                        <button type="button" class="admin-btn primary" id="add-founder">+ إضافة مؤسس</button>
+                    </div>
+                    <div class="editor-list" id="founders-editor"></div>
+                </section>
+
+                <section class="admin-panel" data-panel="activation">
+                    <div class="panel-head">
+                        <div>
+                            <h2>التفعيل</h2>
+                            <p>الرابط الافتراضي وأزرار التفعيل الإضافية التي تظهر أسفل قسم التفعيل.</p>
+                        </div>
+                    </div>
+                    <div class="admin-card">
+                        <div class="admin-field">
+                            <label for="activation-default-url">رابط التفعيل الافتراضي</label>
+                            <input id="activation-default-url" data-field="activation.defaultUrl" type="url" placeholder="https://..." dir="ltr">
+                            <small>يظهر كزر «ابدأ التفعيل». اتركه فارغاً لإخفائه.</small>
+                        </div>
+                    </div>
+                    <div class="admin-card">
+                        <div class="card-head">
+                            <h3>أسئلة التفعيل</h3>
+                            <button type="button" class="admin-btn ghost" id="add-form-part">+ جزء</button>
+                        </div>
+                        <p class="card-note">عدّل أسئلة النموذج الظاهر في صفحة التفعيل: الأجزاء، الأسئلة، النوع، والملاحظات. يجب أن يبقى سؤال بريد إلكتروني واحد على الأقل حتى يُرسل رد القبول.</p>
+                        <div class="admin-field">
+                            <label for="activation-form-title-field">عنوان النموذج</label>
+                            <input type="text" id="activation-form-title-field" maxlength="160" placeholder="طلب التفعيل">
+                        </div>
+                        <div class="admin-field">
+                            <label for="activation-form-note-field">ملاحظة أعلى النموذج</label>
+                            <input type="text" id="activation-form-note-field" maxlength="500" placeholder="اختياري">
+                        </div>
+                        <div id="activation-form-editor"></div>
+                    </div>
+                    <div class="admin-card">
+                        <div class="card-head">
+                            <h3>أزرار إضافية</h3>
+                            <button type="button" class="admin-btn ghost" id="add-activation-button">+ إضافة زر</button>
+                        </div>
+                        <div class="editor-list compact" id="activation-buttons-editor"></div>
+                    </div>
+                </section>
+
+                <section class="admin-panel" data-panel="applications">
+                    <div class="panel-head">
+                        <div>
+                            <h2>طلبات التفعيل</h2>
+                            <p>الطلبات المرسلة من الموقع. القبول والرفض يتمّان من أزرار Discord في القناة، واللوحة للعرض والحذف فقط.</p>
+                        </div>
+                        <div class="panel-actions">
+                            <button type="button" class="admin-btn ghost" id="applications-refresh">تحديث</button>
+                        </div>
+                    </div>
+                    <div class="admin-card">
+                        <div class="admin-field">
+                            <label for="activation-webhook-input">رابط Discord Webhook</span></label>
+                            <input id="activation-webhook-input" type="url" dir="ltr" placeholder="https://discord.com/api/webhooks/...">
+                            <small>يُرسل الخادم كل طلب جديد إلى هذا الرابط. لا يظهر الرابط في الموقع العام.</small>
+                        </div>
+                        <div class="integration-grid">
+                            <div class="admin-field">
+                                <label for="activation-mail-provider">مزوّد البريد</label>
+                                <select id="activation-mail-provider">
+                                    <option value="">بدون بريد تلقائي</option>
+                                    <option value="resend">Resend</option>
+                                    <option value="brevo">Brevo</option>
+                                </select>
+                            </div>
+                            <div class="admin-field">
+                                <label for="activation-mail-from">بريد المرسل</label>
+                                <input id="activation-mail-from" type="text" dir="ltr" placeholder="no-reply@example.com">
+                            </div>
+                        </div>
+                        <div class="admin-field">
+                            <label for="activation-public-url">رابط الموقع العام (لأزرار Discord)</label>
+                            <input id="activation-public-url" type="url" dir="ltr" placeholder="https://realm.example.com">
+                            <small>يُستخدم لبناء روابط القبول والرفض داخل Discord. اتركه فارغاً ليُستخدم عنوان الطلب الحالي.</small>
+                        </div>
+                        <div class="admin-field">
+                            <label for="activation-decision-secret">المفتاح السري لروابط القرار</label>
+                            <input id="activation-decision-secret" type="text" dir="ltr" placeholder="32 حرفاً على الأقل" autocomplete="off">
+                            <small>يوقّع روابط القبول والرفض (HMAC-SHA256). بدونه لا تُرسل الأزرار مع رسالة Discord.</small>
+                        </div>
+                        <div class="admin-field">
+                            <label for="activation-mail-key">مفتاح API للبريد</label>
+                            <input id="activation-mail-key" type="text" dir="ltr" placeholder="المفتاح السري" autocomplete="off">
+                            <small>يبقى محفوظاً على الخادم؛ اتركه فارغاً للإبقاء على المفتاح الحالي.</small>
+                        </div>
+                        <span class="integration-status" id="integration-status"></span>
+                        <div class="row-actions integration-actions">
+                            <button type="button" class="admin-btn primary" id="integration-save">حفظ الإعدادات</button>
+                            <button type="button" class="admin-btn ghost" id="integration-test-webhook">إرسال تجربة إلى Discord</button>
+                        </div>
+                    </div>
+                    <div class="admin-card">
+                        <div class="card-head">
+                            <h3>الطلبات</h3>
+                            <span class="muted-note" id="applications-summary"></span>
+                        </div>
+                        <div class="editor-list" id="applications-list"></div>
+                    </div>
+                </section>
+
+                <section class="admin-panel" data-panel="customization">
+                    <div class="panel-head">
+                        <div>
+                            <h2>التخصيص</h2>
+                            <p>غيّر الألوان وحجم الخط ونصوص الأقسام مع معاينة فورية قبل الحفظ.</p>
+                        </div>
+                    </div>
+
+                    <div class="customization-layout">
+                        <div class="customization-controls">
+                            <div class="admin-card">
+                                <div class="card-head">
+                                    <h3>أقسام الموقع</h3>
+                                    <button type="button" class="admin-btn ghost" id="add-custom-section">+ قسم جديد</button>
+                                </div>
+                                <p class="card-note">رتّب الأقسام، غيّر أسماءها، أو أخفِها من شريط التنقل. الإخفاء لا يمنع الوصول عبر الرابط المباشر.</p>
+                                <div class="editor-list sections-editor" id="sections-editor"></div>
+                            </div>
+
+                            <div class="admin-card">
+                                <h3>الألوان</h3>
+                                <div class="color-grid" id="color-grid">
+                                    <label class="color-field"><span>اللون الرئيسي</span><input type="color" data-color="primary"><input type="text" data-hex="primary" maxlength="7" dir="ltr"></label>
+                                    <label class="color-field"><span>لون التمييز</span><input type="color" data-color="accent"><input type="text" data-hex="accent" maxlength="7" dir="ltr"></label>
+                                    <label class="color-field"><span>لون الخلفية</span><input type="color" data-color="background"><input type="text" data-hex="background" maxlength="7" dir="ltr"></label>
+                                    <label class="color-field"><span>لون البطاقات</span><input type="color" data-color="card"><input type="text" data-hex="card" maxlength="7" dir="ltr"></label>
+                                    <label class="color-field"><span>لون النص</span><input type="color" data-color="text"><input type="text" data-hex="text" maxlength="7" dir="ltr"></label>
+                                    <label class="color-field"><span>لون الحدود</span><input type="color" data-color="border"><input type="text" data-hex="border" maxlength="7" dir="ltr"></label>
+                                </div>
+                            </div>
+
+                            <div class="admin-card">
+                                <h3>حجم الخط العام</h3>
+                                <div class="font-size-options" id="font-size-options">
+                                    <label><input type="radio" name="fontSize" value="small" data-fontsize><span>صغير</span></label>
+                                    <label><input type="radio" name="fontSize" value="medium" data-fontsize><span>متوسط</span></label>
+                                    <label><input type="radio" name="fontSize" value="large" data-fontsize><span>كبير</span></label>
+                                </div>
+                            </div>
+
+                            <div class="admin-card">
+                                <div class="card-head">
+                                    <h3>بانرات الصفحات</h3>
+                                    <button type="button" class="admin-btn ghost" id="add-banner-page">+ صفحة</button>
+                                </div>
+                                <p class="card-note">الصورة تصبح خلفية الصفحة كاملة ويظهر عنوانها فوق الصورة، ويطفو المحتوى على لوحة زجاجية. يضبط الارتفاع مساحة العنوان، والموضع نقطة التركيز، والتغطية تعتيم الصورة. بانر «الرئيسية» مرتبط بحقل «صورة البانر الرئيسية» في تبويب «عام». اترك الصورة فارغة يحتفظ القسم بمظهره الحالي.</p>
+                                <div class="banner-card-list" id="banners-editor"></div>
+                            </div>
+
+                            <div class="admin-card">
+                                <h3>الخطوط الافتراضية</h3>
+                                <p class="card-note">افتراضي لكل نوع عنصر. أي عنصر يمكنك تخصيص خطه من زر «Aa» بجانبه، والتخصيص يتقدم على هذه القيم.</p>
+                                <div class="typo-global-grid" id="typo-globals"></div>
+                            </div>
+
+                            <div class="admin-card">
+                                <h3>نصوص الأقسام</h3>
+                                <div class="admin-grid">
+                                    <div class="admin-field"><label>نص زر الواجهة الرئيسية</label><input data-text="heroButton" type="text" maxlength="120"></div>
+                                    <div class="admin-field"><label>عنوان قسم القوانين</label><input data-text="rulesTitle" type="text" maxlength="160"></div>
+                                    <div class="admin-field span-2"><label>وصف قسم القوانين</label><textarea data-text="rulesDesc" rows="2" maxlength="2000"></textarea></div>
+                                    <div class="admin-field"><label>عنوان قسم المتجر</label><input data-text="storeTitle" type="text" maxlength="160"></div>
+                                    <div class="admin-field span-2"><label>وصف قسم المتجر</label><textarea data-text="storeDesc" rows="2" maxlength="2000"></textarea></div>
+                                    <div class="admin-field"><label>عنوان قسم السيرفرات</label><input data-text="serversTitle" type="text" maxlength="160"></div>
+                                    <div class="admin-field span-2"><label>وصف قسم السيرفرات</label><textarea data-text="serversDesc" rows="2" maxlength="2000"></textarea></div>
+                                    <div class="admin-field"><label>عنوان قسم المؤسسين</label><input data-text="foundersTitle" type="text" maxlength="160"></div>
+                                    <div class="admin-field span-2"><label>وصف قسم المؤسسين</label><textarea data-text="foundersDesc" rows="2" maxlength="2000"></textarea></div>
+                                    <div class="admin-field span-2"><label>نص الفوتر</label><textarea data-text="footerText" rows="2" maxlength="4000"></textarea></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <aside class="theme-preview-wrap">
+                            <div class="admin-card">
+                                <h3>معاينة فورية</h3>
+                                <p class="card-note">هذه معاينة مصغّرة لألوان الموقع والخط والنصوص قبل الحفظ.</p>
+                                <div class="theme-preview" id="theme-preview">
+                                    <div class="preview-header">
+                                        <span class="preview-brand" id="preview-brand">The Realm Cfw</span>
+                                        <span class="preview-nav" id="preview-nav">الرئيسية</span>
+                                    </div>
+                                    <div class="preview-hero">
+                                        <h4 id="preview-title">The Realm Cfw</h4>
+                                        <p id="preview-desc">وصف الموقع</p>
+                                        <span class="preview-btn" id="preview-btn">سيرفر الديسكورد</span>
+                                    </div>
+                                    <div class="preview-card">
+                                        <strong id="preview-card-title">قوانين السيرفر</strong>
+                                        <span>1. نموذج قانون مرقّم</span>
+                                        <span>2. نموذج قانون آخر</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </aside>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <div class="admin-toast" id="admin-toast" role="status" aria-live="polite"></div>
+
+    <div class="typo-modal-backdrop" id="typo-modal" hidden>
+        <div class="typo-modal" role="dialog" aria-modal="true" aria-labelledby="typo-title">
+            <h2 id="typo-title">تخصيص الخط</h2>
+            <div class="typo-sample" id="typo-sample">نموذج معاينة الخط</div>
+            <div class="typo-grid">
+                <label>الخط
+                    <select id="typo-family">
+                        <option value="">افتراضي (حسب النوع)</option>
+                        <option value="Cairo">Cairo — القاهرة</option>
+                        <option value="Tajawal">Tajawal — تجوال</option>
+                        <option value="Almarai">Almarai — المراعي</option>
+                        <option value="Noto Kufi Arabic">Noto Kufi Arabic — نوتو كوفي</option>
+                        <option value="Readex Pro">Readex Pro — ريدكس</option>
+                        <option value="Changa">Changa — شانغا</option>
+                    </select>
+                </label>
+                <label>الوزن
+                    <select id="typo-weight">
+                        <option value="">افتراضي</option>
+                        <option value="300">300 — رفيع</option>
+                        <option value="400">400 — عادي</option>
+                        <option value="500">500 — متوسط</option>
+                        <option value="600">600 — نصف عريض</option>
+                        <option value="700">700 — عريض</option>
+                        <option value="800">800 — ثقيل</option>
+                        <option value="900">900 — أسود</option>
+                    </select>
+                </label>
+                <label class="span-2">الحجم (10–96 بكسل)
+                    <input id="typo-size" type="number" min="10" max="96" step="1" placeholder="افتراضي">
+                </label>
+            </div>
+            <div class="typo-actions">
+                <button type="button" class="admin-btn ghost" id="typo-reset">إعادة تعيين</button>
+                <button type="button" class="admin-btn ghost" id="typo-cancel">إلغاء</button>
+                <button type="button" class="admin-btn primary" id="typo-apply">تطبيق</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-modal-backdrop" id="confirm-modal" hidden>
+        <div class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+            <h2 id="confirm-title">تأكيد العملية</h2>
+            <p id="confirm-message"></p>
+            <div class="admin-modal-actions">
+                <button type="button" class="admin-btn ghost" id="confirm-cancel">إلغاء</button>
+                <button type="button" class="admin-btn danger" id="confirm-ok">تأكيد الحذف</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-modal-backdrop" id="restore-modal" hidden>
+        <div class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="restore-title">
+            <h2 id="restore-title">تعديلات غير محفوظة</h2>
+            <p>وجدنا مسودة محفوظة محلياً من جلسة سابقة. هل تريد استعادتها؟</p>
+            <div class="admin-modal-actions">
+                <button type="button" class="admin-btn ghost" id="restore-discard">تجاهلها</button>
+                <button type="button" class="admin-btn primary" id="restore-accept">استعادة المسودة</button>
+            </div>
+        </div>
+    </div>
+
+    <script>//__SCRIPT__</script>
+</body>
+</html>

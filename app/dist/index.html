@@ -1,0 +1,3801 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="base-path" content="">
+    <meta name="description" content="سيرفر لايف سيتي هو مجتمع متكامل يهدف لتقديم تجربة حياة واقعية فريدة من نوعها.">
+    <meta name="theme-color" content="#0f172a">
+    <title>The Realm Cfw - لايف سيتي</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="fonts/cairo-variable-arabic.woff2" as="font" type="font/woff2" crossorigin>
+    <style>/* AppsFonts */
+/* Self-hosted Arabic + Latin fonts. Generated from Google Fonts (OFL). */
+/* Cairo â€” arabic â€” 300 900 */
+@font-face {
+  font-family: 'Cairo';
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("fonts/cairo-variable-arabic.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+
+/* Cairo â€” latin â€” 300 900 */
+@font-face {
+  font-family: 'Cairo';
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("fonts/cairo-variable-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Tajawal â€” arabic â€” 300 */
+@font-face {
+  font-family: 'Tajawal';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url("fonts/tajawal-300-arabic.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+
+/* Tajawal â€” latin â€” 300 */
+@font-face {
+  font-family: 'Tajawal';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url("fonts/tajawal-300-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Tajawal â€” arabic â€” 400 */
+@font-face {
+  font-family: 'Tajawal';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/tajawal-400-arabic.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+
+/* Tajawal â€” latin â€” 400 */
+@font-face {
+  font-family: 'Tajawal';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/tajawal-400-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Tajawal â€” arabic â€” 500 */
+@font-face {
+  font-family: 'Tajawal';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("fonts/tajawal-500-arabic.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+
+/* Tajawal â€” latin â€” 500 */
+@font-face {
+  font-family: 'Tajawal';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("fonts/tajawal-500-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Tajawal â€” arabic â€” 700 */
+@font-face {
+  font-family: 'Tajawal';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/tajawal-700-arabic.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+
+/* Tajawal â€” latin â€” 700 */
+@font-face {
+  font-family: 'Tajawal';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/tajawal-700-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Tajawal â€” arabic â€” 800 */
+@font-face {
+  font-family: 'Tajawal';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("fonts/tajawal-800-arabic.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+
+/* Tajawal â€” latin â€” 800 */
+@font-face {
+  font-family: 'Tajawal';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("fonts/tajawal-800-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Almarai â€” arabic â€” 300 */
+@font-face {
+  font-family: 'Almarai';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url("fonts/almarai-300-arabic.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+
+/* Almarai â€” latin â€” 300 */
+@font-face {
+  font-family: 'Almarai';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url("fonts/almarai-300-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Almarai â€” arabic â€” 400 */
+@font-face {
+  font-family: 'Almarai';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/almarai-400-arabic.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+
+/* Almarai â€” latin â€” 400 */
+@font-face {
+  font-family: 'Almarai';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/almarai-400-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Almarai â€” arabic â€” 700 */
+@font-face {
+  font-family: 'Almarai';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/almarai-700-arabic.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+
+/* Almarai â€” latin â€” 700 */
+@font-face {
+  font-family: 'Almarai';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/almarai-700-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Almarai â€” arabic â€” 800 */
+@font-face {
+  font-family: 'Almarai';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("fonts/almarai-800-arabic.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+
+/* Almarai â€” latin â€” 800 */
+@font-face {
+  font-family: 'Almarai';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("fonts/almarai-800-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Noto Kufi Arabic â€” arabic â€” 300 900 */
+@font-face {
+  font-family: 'Noto Kufi Arabic';
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("fonts/noto-kufi-arabic-variable-arabic.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+
+/* Noto Kufi Arabic â€” latin â€” 300 900 */
+@font-face {
+  font-family: 'Noto Kufi Arabic';
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("fonts/noto-kufi-arabic-variable-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Readex Pro â€” arabic â€” 300 700 */
+@font-face {
+  font-family: 'Readex Pro';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("fonts/readex-pro-variable-arabic.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+
+/* Readex Pro â€” latin â€” 300 700 */
+@font-face {
+  font-family: 'Readex Pro';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("fonts/readex-pro-variable-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Changa â€” arabic â€” 300 800 */
+@font-face {
+  font-family: 'Changa';
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url("fonts/changa-variable-arabic.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+
+/* Changa â€” latin â€” 300 800 */
+@font-face {
+  font-family: 'Changa';
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url("fonts/changa-variable-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+    --primary: #c1121f;
+    --primary-light: #f6677c;
+    --primary-dark: #8c0d18;
+    --primary-deep: #2a0a10;
+    --primary-glow: rgba(193, 18, 31, 0.5);
+    --accent: #f2b705;
+    --accent-soft: rgba(242, 183, 5, 0.16);
+
+    --white: #ffffff;
+    --bg-dark: #120d1c;
+    --bg-night: #0f172a;
+    --bg-plum: #1e0f26;
+    --bg-glow: #520f24;
+    --text-light: #f8fafc;
+    --text-muted: #b5abb7;
+
+    --glass-red: rgba(193, 18, 31, 0.12);
+    --border-color: #c1121f;
+    --border-soft: rgba(193, 18, 31, 0.28);
+    --card-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+    --transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    --radius-xl: 24px;
+    --radius-lg: 20px;
+    --radius-md: 12px;
+    --content-width: 1100px;
+    --font-scale: 1;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+}
+
+body {
+    background-color: var(--bg-night);
+    color: var(--text-light);
+    font-family: 'Cairo', 'Tajawal', sans-serif;
+    overflow-x: hidden;
+    direction: rtl;
+    line-height: 1.7;
+    min-height: 100vh;
+}
+
+img { max-width: 100%; }
+
+a { color: inherit; }
+
+button, input, textarea, select { font: inherit; }
+
+:focus-visible {
+    outline: 2px solid var(--primary-light);
+    outline-offset: 3px;
+}
+
+.skip-link {
+    position: fixed;
+    inset-inline-start: 20px;
+    top: -100px;
+    z-index: 30000;
+    background: var(--primary);
+    color: var(--white);
+    padding: 12px 20px;
+    border-radius: 0 0 12px 12px;
+    text-decoration: none;
+    font-weight: 800;
+    transition: top 0.2s ease;
+}
+
+.skip-link:focus { top: 0; }
+
+/* Night atmosphere */
+.glass-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background: radial-gradient(circle at top right, var(--bg-glow), var(--bg-night) 72%);
+}
+
+.blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(120px);
+    z-index: -1;
+    animation: moveBlob 25s infinite alternate ease-in-out;
+    opacity: 0.4;
+}
+
+.blob-1 {
+    width: 800px;
+    height: 800px;
+    background: var(--primary-dark);
+    top: -200px;
+    right: -200px;
+}
+
+.blob-2 {
+    width: 600px;
+    height: 600px;
+    background: var(--primary-deep);
+    bottom: -100px;
+    left: -100px;
+    animation-delay: -7s;
+}
+
+@keyframes moveBlob {
+    0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+    100% { transform: translate(80px, 40px) scale(1.1) rotate(15deg); }
+}
+
+/* Header */
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px clamp(16px, 2.4vw, 40px);
+    position: fixed;
+    top: 20px;
+    inset-inline: 4%;
+    width: 92%;
+    z-index: 10000;
+    background: color-mix(in srgb, var(--bg-night) 86%, transparent);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-xl);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    transition: var(--transition);
+    color: var(--text-light);
+}
+
+.logo-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+    text-decoration: none;
+    min-width: 0;
+}
+
+.header-logo {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--border-soft);
+    background: var(--bg-plum);
+    flex-shrink: 0;
+}
+
+.brand-name {
+    font-size: 1.15rem;
+    font-weight: 900;
+    color: var(--primary-light);
+    white-space: nowrap;
+}
+
+nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(4px, 0.75vw, 18px);
+    flex: 1;
+    min-width: 0;
+}
+
+.nav-link {
+    text-decoration: none;
+    color: var(--text-light);
+    font-weight: 700;
+    font-size: clamp(0.8rem, 0.88vw, 0.95rem);
+    transition: var(--transition);
+    cursor: pointer;
+    padding: 8px clamp(7px, 0.8vw, 15px);
+    border-radius: 12px;
+    white-space: nowrap;
+    background: transparent;
+    border: none;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    color: var(--white);
+    background: var(--primary);
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.admin-entry {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border-soft);
+    background: var(--glass-red);
+    color: var(--primary-light);
+    font-weight: 800;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: var(--transition);
+    white-space: nowrap;
+}
+
+.admin-entry svg {
+    width: 17px;
+    height: 17px;
+    fill: currentColor;
+    flex-shrink: 0;
+}
+
+.admin-entry:hover {
+    background: var(--primary);
+    color: var(--white);
+    border-color: var(--primary);
+    transform: translateY(-2px);
+}
+
+/* Server dropdown */
+.dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.dropdown-content {
+    display: none;
+    position: absolute;
+    top: 100%;
+    inset-inline-end: 0;
+    background: var(--bg-plum);
+    min-width: 220px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    padding: 10px;
+    z-index: 1;
+    margin-top: 10px;
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border-soft);
+}
+
+.dropdown:hover .dropdown-content,
+.dropdown.open .dropdown-content {
+    display: block;
+}
+
+.dropdown-item {
+    padding: 10px 15px;
+    text-decoration: none;
+    color: var(--text-light);
+    display: block;
+    border-radius: 10px;
+    transition: var(--transition);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.dropdown-item:hover {
+    background: var(--primary);
+    color: var(--white);
+}
+
+.dropdown-empty {
+    padding: 10px 15px;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+/* Sections */
+section {
+    display: none;
+    padding-top: 110px;
+    min-height: 100vh;
+    position: relative;
+    background: url('bg.svg') center / cover no-repeat fixed;
+}
+
+/* Per-page banner header: the page image itself becomes the section backdrop
+   (see `section.has-page-image`), so this block only carries the title and
+   fades the image into the page instead of boxing a cropped strip. */
+.page-banner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    margin: 0;
+    padding: clamp(112px, 13vh, 150px) 1.4rem 2rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    isolation: isolate;
+}
+
+.page-banner.height-short { min-height: 250px; }
+.page-banner.height-medium { min-height: 340px; }
+.page-banner.height-tall { min-height: 440px; }
+
+.page-banner.page-banner-spacer {
+    min-height: 0;
+    padding-bottom: 0;
+}
+
+.page-banner .page-banner-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 0;
+}
+
+.page-banner .page-banner-title {
+    margin: 0;
+    color: var(--white);
+    font-size: clamp(1.9rem, 3.4vw, 2.9rem);
+    font-weight: 900;
+    line-height: 1.25;
+    text-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+}
+
+.page-banner .page-banner-description {
+    max-width: 760px;
+    color: color-mix(in srgb, var(--text-light) 88%, transparent);
+    font-size: 1.08rem;
+    line-height: 1.8;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+section.active {
+    display: block;
+    animation: fadeIn 0.55s ease;
+}
+
+/* The page content floats over the image backdrop on its own glass panel. */
+section.has-page-image {
+    padding-top: 0;
+}
+
+/* The banner (not the panel) carries the top offset, so the panel sits right
+   below it and only its own padding separates the heading from the content. */
+section.has-page-image > .page-banner + .container.page-panel {
+    margin-top: 4px;
+}
+
+section.has-page-image > .container.page-panel {
+    max-width: min(var(--content-width), calc(100% - 32px));
+    margin-block: 0 56px;
+    padding-top: 34px;
+    background: color-mix(in srgb, var(--bg-night) 82%, transparent);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--card-shadow);
+    backdrop-filter: blur(14px);
+}
+
+/* The banner heading replaces the section heading, so the panel starts right
+   under it; when the banner shows only its image, the heading stays and the
+   panel keeps its normal top padding. */
+section.active.banner-heading-hidden > .page-banner + .container {
+    padding-top: 24px;
+}
+
+section.active > .page-banner[data-show-title="0"] + .container > .section-title {
+    margin-top: 22px;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+#home {
+    padding-top: 0;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-night);
+}
+
+#home.active { display: flex; }
+
+.banner-section {
+    text-align: center;
+    padding: 140px 20px 120px;
+    color: var(--white);
+    width: 100%;
+    max-width: 1000px;
+}
+
+.hero-logo {
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 30px;
+    border: 4px solid var(--border-soft);
+    background: var(--bg-plum);
+    filter: drop-shadow(0 0 20px var(--primary-glow));
+    animation: pulse 3s infinite ease-in-out;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+.banner-content h1 {
+    font-size: 5rem;
+    font-weight: 900;
+    margin-bottom: 20px;
+    text-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+    line-height: 1.15;
+}
+
+.banner-content p {
+    font-size: 1.55rem;
+    color: color-mix(in srgb, var(--text-light) 90%, transparent);
+    max-width: 800px;
+    margin: 0 auto 40px;
+    text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+    line-height: 1.85;
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    justify-content: center;
+}
+
+.dsc-btn {
+    background: var(--primary);
+    padding: 16px 38px;
+    border-radius: 50px;
+    color: var(--white) !important;
+    font-weight: 800;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    transition: var(--transition);
+    border: 2px solid var(--primary-light);
+}
+
+.dsc-btn:hover {
+    background: var(--white);
+    color: var(--primary) !important;
+    transform: translateY(-5px);
+}
+
+.x-btn {
+    background: #000000;
+    border-color: #333;
+}
+
+.x-btn:hover {
+    background: #222;
+    color: var(--white) !important;
+    transform: translateY(-5px);
+}
+
+.dsc-icon {
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+}
+
+/* Section titles */
+.container {
+    max-width: var(--content-width);
+    margin: 0 auto;
+    padding: 30px 20px 80px;
+}
+
+.section-title {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+/* Typography hooks: values are set per element from the admin dashboard. */
+
+.section-title h2 {
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    font-weight: 900;
+    color: var(--primary-light);
+    line-height: 1.3;
+}
+
+.title-line {
+    width: 100px;
+    height: 6px;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    margin: 15px auto;
+    border-radius: 10px;
+}
+
+.section-desc {
+    max-width: 760px;
+    margin: 0 auto 42px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    line-height: 1.9;
+}
+
+.section-icon-img {
+    width: 64px;
+    height: 64px;
+    margin-bottom: 14px;
+    filter: drop-shadow(0 0 10px var(--primary-glow));
+}
+
+/* Rules accordion */
+.rules-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.rule-card {
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: color-mix(in srgb, var(--bg-plum) 90%, transparent);
+    transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.rule-card:hover { border-color: var(--primary); }
+
+.rule-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+    color: var(--white);
+    padding: 16px 22px;
+    border: none;
+    cursor: pointer;
+    text-align: start;
+    transition: var(--transition);
+    font-family: inherit;
+}
+
+.rule-header:hover { filter: brightness(1.08); }
+
+.rule-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.16);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-weight: 900;
+    font-size: 0.95rem;
+}
+
+.rule-title {
+    flex: 1;
+    font-size: 1.18rem;
+    font-weight: 800;
+    line-height: 1.5;
+}
+
+.rule-count {
+    background: rgba(0, 0, 0, 0.22);
+    border-radius: 50px;
+    padding: 3px 12px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.rule-chevron {
+    width: 10px;
+    height: 10px;
+    border-inline-end: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform 0.3s ease;
+    flex-shrink: 0;
+    margin-inline-start: 2px;
+}
+
+.rule-card.active .rule-chevron { transform: rotate(-135deg); }
+
+.rule-body {
+    display: none;
+    padding: 22px 26px 26px;
+    background: rgba(0, 0, 0, 0.24);
+    animation: slideDown 0.35s ease forwards;
+}
+
+.rule-card.active .rule-body { display: block; }
+
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.laws-list {
+    list-style: none;
+    counter-reset: law;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.laws-list li {
+    counter-increment: law;
+    position: relative;
+    padding-inline-start: 3.4rem;
+    color: var(--text-muted);
+    font-size: 1.04rem;
+    line-height: 1.9;
+    min-height: 2.2rem;
+}
+
+.laws-list li::before {
+    content: counter(law);
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0.15rem;
+    width: 2.3rem;
+    height: 2.3rem;
+    border-radius: 50%;
+    background: var(--glass-red);
+    border: 1px solid var(--border-soft);
+    color: var(--primary-light);
+    font-weight: 800;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.law-text { white-space: pre-line; }
+
+/* Cards: store, servers, founders */
+.store-grid,
+.servers-grid,
+.members-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 340px));
+    justify-content: center;
+    gap: 28px;
+    margin-top: 10px;
+}
+
+.product-card,
+.server-card {
+    background: var(--bg-plum);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--card-shadow);
+    display: flex;
+    flex-direction: column;
+    transition: var(--transition);
+}
+
+.product-card:hover,
+.server-card:hover {
+    transform: translateY(-8px);
+    border-color: var(--primary-light);
+}
+
+.product-media,
+.server-media {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    background: linear-gradient(135deg, var(--primary-deep), var(--bg-night));
+    overflow: hidden;
+}
+
+.product-media img,
+.server-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.media-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-light);
+    font-size: 2.4rem;
+    font-weight: 900;
+    background:
+        radial-gradient(circle at 70% 20%, var(--primary-glow), transparent 60%),
+        linear-gradient(135deg, var(--primary-deep), var(--bg-night));
+}
+
+.product-body,
+.server-body {
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+}
+
+.product-name,
+.server-name {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--primary-light);
+    line-height: 1.5;
+}
+
+.product-description,
+.server-description {
+    color: var(--text-muted);
+    font-size: 0.98rem;
+    line-height: 1.8;
+    white-space: pre-line;
+    flex: 1;
+}
+
+.product-price {
+    color: var(--accent);
+    font-weight: 900;
+    font-size: 1.25rem;
+    letter-spacing: 0.2px;
+}
+
+.product-actions,
+.server-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 6px;
+}
+
+.btn-buy,
+.btn-secondary,
+.btn-copy {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 0.9rem;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: var(--transition);
+    font-family: inherit;
+}
+
+.btn-buy {
+    background: var(--primary);
+    color: var(--white);
+    flex: 1;
+}
+
+.btn-buy:hover { background: var(--primary-dark); transform: translateY(-2px); }
+
+.btn-secondary,
+.btn-copy {
+    background: var(--glass-red);
+    border-color: var(--border-soft);
+    color: var(--primary-light);
+}
+
+.btn-secondary:hover,
+.btn-copy:hover {
+    background: var(--primary);
+    color: var(--white);
+}
+
+.server-ip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: rgba(0, 0, 0, 0.26);
+    border: 1px dashed var(--border-soft);
+    border-radius: 12px;
+    padding: 9px 12px;
+    font-size: 0.9rem;
+    color: var(--text-light);
+    direction: ltr;
+    text-align: left;
+}
+
+.server-ip code {
+    font-family: 'Cairo', monospace;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Founders */
+.members-grid {
+    grid-template-columns: repeat(auto-fit, minmax(290px, 340px));
+    gap: 32px;
+    max-width: 1200px;
+    margin-inline: auto;
+}
+
+.member-card {
+    background: var(--bg-plum);
+    padding: 44px 28px;
+    border-radius: var(--radius-lg);
+    text-align: center;
+    box-shadow: var(--card-shadow);
+    border: 1px solid var(--border-soft);
+    transition: var(--transition);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.member-card:hover {
+    transform: translateY(-12px);
+    border-color: var(--primary-light);
+}
+
+.avatar-wrapper {
+    position: relative;
+    display: inline-block;
+    margin-bottom: 22px;
+}
+
+.avatar-wrapper::after {
+    content: '';
+    position: absolute;
+    inset: -10px;
+    border-radius: 50%;
+    border: 2px solid var(--primary-light);
+    opacity: 0.3;
+    animation: pulse 2s infinite;
+    pointer-events: none;
+}
+
+.member-avatar {
+    width: 132px;
+    height: 132px;
+    border-radius: 50%;
+    border: 5px solid var(--primary);
+    padding: 5px;
+    background: var(--bg-night);
+    object-fit: cover;
+    display: block;
+}
+
+.member-card h3 {
+    font-size: 1.55rem;
+    margin-bottom: 8px;
+    color: var(--primary-light);
+    font-weight: 800;
+}
+
+.member-card p {
+    font-size: 1rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+}
+
+.member-discord {
+    margin-top: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--glass-red);
+    border: 1px solid var(--border-soft);
+    color: var(--primary-light);
+    border-radius: 50px;
+    padding: 6px 14px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    direction: ltr;
+}
+
+/* Jobs */
+.coming-soon-card {
+    background: var(--bg-plum);
+    max-width: 700px;
+    margin: 20px auto 80px;
+    padding: 60px 40px;
+    border-radius: 32px;
+    text-align: center;
+    box-shadow: var(--card-shadow);
+    border: 2px solid var(--border-soft);
+}
+
+/* The jobs page has no .container; give its card the same floating-panel
+   alignment used by every other page with a banner. */
+section.has-page-image > .coming-soon-card {
+    margin: 28px auto 56px;
+    background: color-mix(in srgb, var(--bg-night) 84%, transparent);
+    border-width: 1px;
+    border-color: var(--border-soft);
+    backdrop-filter: blur(14px);
+}
+
+.coming-soon-card h2 {
+    font-size: clamp(2rem, 4vw, 3rem);
+    color: var(--primary-light);
+    margin-bottom: 25px;
+    font-weight: 900;
+}
+
+.coming-soon-card p {
+    font-size: 1.15rem;
+    color: var(--text-muted);
+    margin-bottom: 30px;
+}
+
+.job-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-top: 26px;
+}
+
+.job-btn {
+    background: var(--glass-red);
+    padding: 18px;
+    border-radius: 16px;
+    font-weight: 800;
+    color: var(--primary-light);
+    border: 1px solid var(--primary);
+    transition: var(--transition);
+    cursor: pointer;
+    text-decoration: none;
+    display: block;
+}
+
+.job-btn:hover {
+    background: var(--primary);
+    color: var(--white);
+    transform: translateY(-3px);
+}
+
+.job-status {
+    margin-top: 28px;
+    background: rgba(193, 18, 31, 0.18);
+    color: var(--primary-light);
+    padding: 10px 30px;
+    border-radius: 50px;
+    display: inline-block;
+    font-weight: 800;
+}
+
+/* Activation */
+.activation-card {
+    background: var(--bg-plum);
+    padding: 36px;
+    border-radius: 28px;
+    border: 1px solid var(--border-soft);
+    box-shadow: var(--card-shadow);
+    max-width: 820px;
+    margin: 0 auto;
+}
+
+.terms-content { margin-bottom: 26px; }
+
+.terms-content h3 {
+    color: var(--primary-light);
+    margin-bottom: 18px;
+    font-size: 1.7rem;
+}
+
+.terms-list { list-style: none; padding: 0; }
+
+.terms-list li {
+    position: relative;
+    padding-inline-start: 25px;
+    margin-bottom: 12px;
+    color: var(--text-muted);
+    font-size: 1.05rem;
+}
+
+.terms-list li::before {
+    content: '\2022';
+    position: absolute;
+    inset-inline-start: 0;
+    color: var(--primary-light);
+    font-weight: bold;
+}
+
+.activation-buttons {
+    display: flex;
+    gap: 28px;
+    justify-content: center;
+    margin-top: 20px;
+    flex-wrap: wrap;
+}
+
+.activation-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    transition: var(--transition);
+    width: 200px;
+    background: none;
+    border: none;
+    color: inherit;
+    font-family: 'Cairo', sans-serif;
+    padding: 0;
+}
+
+.option-image-wrapper {
+    width: 176px;
+    height: 176px;
+    background: white;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    transition: var(--transition);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+}
+
+.activation-option:hover .option-image-wrapper {
+    transform: scale(1.05);
+    box-shadow: 0 15px 30px var(--primary-glow);
+}
+
+.activation-option:focus-visible .option-image-wrapper {
+    outline: 2px solid var(--primary-light);
+    outline-offset: 3px;
+}
+
+.option-image { width: 100%; height: 100%; object-fit: contain; }
+
+.option-label {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.activation-links {
+    max-width: 820px;
+    margin: 30px auto 0;
+    background: color-mix(in srgb, var(--bg-plum) 92%, transparent);
+    border: 1px solid var(--border-soft);
+    border-radius: 24px;
+    padding: 28px;
+    text-align: center;
+}
+
+.activation-links h3 {
+    color: var(--primary-light);
+    font-size: 1.35rem;
+    margin-bottom: 18px;
+}
+
+.activation-links-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+}
+
+.activation-link-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 170px;
+    padding: 13px 22px;
+    border-radius: 14px;
+    background: var(--glass-red);
+    border: 1px solid var(--primary);
+    color: var(--primary-light);
+    text-decoration: none;
+    font-weight: 800;
+    transition: var(--transition);
+}
+
+.activation-link-btn.primary {
+    background: var(--primary);
+    color: var(--white);
+}
+
+.activation-link-btn:hover {
+    background: var(--primary);
+    color: var(--white);
+    transform: translateY(-3px);
+}
+
+/* Form */
+#activation-form-container[hidden] { display: none; }
+.activation-card[hidden] { display: none; }
+
+.form-part { margin-bottom: 36px; }
+
+.form-part h3 {
+    color: var(--primary-light);
+    margin-bottom: 22px;
+    border-bottom: 1px solid var(--border-soft);
+    padding-bottom: 10px;
+    font-size: 1.3rem;
+    font-weight: 800;
+}
+
+.form-note {
+    background: var(--glass-red);
+    padding: 14px;
+    border-radius: 10px;
+    margin-bottom: 22px;
+    font-size: 0.92rem;
+    color: var(--primary-light);
+}
+
+.form-group { margin-bottom: 20px; }
+
+.form-group label {
+    display: block;
+    margin-bottom: 9px;
+    font-weight: 700;
+    color: var(--text-light);
+}
+
+.form-group input,
+.form-group textarea {
+    width: 100%;
+    background: var(--bg-night);
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 14px;
+    color: var(--white);
+    font-family: 'Cairo', sans-serif;
+    font-size: 1rem;
+    transition: var(--transition);
+}
+
+.form-group textarea { resize: vertical; min-height: 96px; }
+
+.form-group input:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 10px var(--primary-glow);
+}
+
+.form-group input.invalid,
+.form-group textarea.invalid {
+    border-color: var(--accent);
+    box-shadow: 0 0 10px rgba(242, 183, 5, 0.2);
+}
+
+.form-group small {
+    display: block;
+    margin-top: 5px;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--primary);
+    color: var(--white);
+    border: none;
+    border-radius: 14px;
+    font-weight: 800;
+    font-size: 1.05rem;
+    cursor: pointer;
+    transition: var(--transition);
+    font-family: 'Cairo', sans-serif;
+}
+
+.submit-btn:hover { background: var(--primary-dark); transform: translateY(-2px); }
+
+.submit-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+    transform: none;
+}
+
+.form-error {
+    background: rgba(220, 38, 38, 0.14);
+    border: 1px solid rgba(248, 113, 113, 0.5);
+    color: #fecaca;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    margin-bottom: 14px;
+}
+
+/* Footer */
+.site-footer {
+    position: relative;
+    border-top: 1px solid var(--border-soft);
+    background: color-mix(in srgb, var(--bg-night) 92%, black);
+    padding: 36px 20px;
+    margin-top: 40px;
+}
+
+.footer-inner {
+    max-width: var(--content-width);
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    text-align: center;
+}
+
+.footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 900;
+    color: var(--primary-light);
+}
+
+.footer-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid var(--border-soft);
+}
+
+.site-footer p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    max-width: 720px;
+}
+
+.footer-discord {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: var(--text-light);
+    background: var(--glass-red);
+    border: 1px solid var(--border-soft);
+    border-radius: 50px;
+    padding: 8px 16px;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.footer-discord img { width: 20px; height: 20px; }
+
+.footer-discord:hover { background: var(--primary); color: var(--white); }
+
+/* Empty state */
+.empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 46px 24px;
+    border: 1px dashed var(--border-soft);
+    border-radius: var(--radius-lg);
+    color: var(--text-muted);
+    background: color-mix(in srgb, var(--bg-plum) 55%, transparent);
+    font-size: 1.02rem;
+}
+
+.empty-state strong {
+    display: block;
+    color: var(--primary-light);
+    font-size: 1.15rem;
+    margin-bottom: 6px;
+}
+
+/* Toast */
+.toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translate(-50%, 20px);
+    background: color-mix(in srgb, var(--bg-night) 96%, transparent);
+    border: 1px solid var(--border-soft);
+    color: var(--text-light);
+    padding: 14px 26px;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: var(--transition);
+    z-index: 30000;
+    max-width: calc(100% - 40px);
+    text-align: center;
+}
+
+.toast.visible { opacity: 1; transform: translate(-50%, 0); }
+
+/* Modal */
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 25000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(2, 4, 12, 0.72);
+    backdrop-filter: blur(8px);
+}
+
+.modal-backdrop[hidden] { display: none; }
+
+.modal-card {
+    position: relative;
+    width: min(440px, 100%);
+    background: var(--bg-plum);
+    border: 1px solid var(--border-soft);
+    border-radius: 26px;
+    padding: 34px 30px 28px;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55);
+    animation: modalIn 0.25s ease;
+}
+
+@keyframes modalIn {
+    from { opacity: 0; transform: translateY(16px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.modal-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    background: var(--glass-red);
+    border: 1px solid var(--border-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+}
+
+.modal-icon svg { width: 26px; height: 26px; fill: var(--primary-light); }
+
+.modal-card h2 {
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: var(--text-light);
+    margin-bottom: 6px;
+}
+
+.modal-subtitle {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin-bottom: 22px;
+}
+
+.modal-close {
+    position: absolute;
+    top: 14px;
+    inset-inline-end: 16px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--border-soft);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.modal-close:hover { background: var(--primary); color: var(--white); }
+
+.modal-note {
+    margin-top: 14px;
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+body.modal-open { overflow: hidden; }
+
+/* Mobile menu button */
+.mobile-menu-btn {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    padding: 7px;
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+}
+
+.mobile-menu-btn span {
+    display: block;
+    width: 26px;
+    height: 3px;
+    background-color: var(--primary-light);
+    border-radius: 4px;
+    transition: var(--transition);
+}
+
+.mobile-menu-btn.active span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+.mobile-menu-btn.active span:nth-child(2) { opacity: 0; }
+.mobile-menu-btn.active span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+/* Responsive */
+@media (max-width: 1200px) {
+    .brand-name { display: none; }
+}
+
+@media (max-width: 1040px) {
+    .admin-entry-label { display: none; }
+    .admin-entry { padding: 9px 10px; }
+}
+
+@media (max-width: 900px) {
+    header {
+        width: 92%;
+        inset-inline: 4%;
+        top: 16px;
+        padding: 12px 16px;
+        flex-wrap: nowrap;
+    }
+
+    .mobile-menu-btn { display: flex; }
+
+    nav {
+        display: none;
+        position: fixed;
+        top: 86px;
+        inset-inline: 4%;
+        width: 92%;
+        background: color-mix(in srgb, var(--bg-night) 98%, transparent);
+        backdrop-filter: blur(25px);
+        flex-direction: column;
+        align-items: stretch;
+        padding: 18px;
+        border-radius: 20px;
+        border: 1px solid var(--border-soft);
+        gap: 6px;
+        z-index: 9999;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+        max-height: calc(100vh - 110px);
+        overflow-y: auto;
+    }
+
+    nav.mobile-active { display: flex; }
+
+    .nav-link {
+        width: 100%;
+        text-align: center;
+        background: transparent;
+        font-size: 0.95rem;
+        padding: 11px 14px;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+        background: var(--primary);
+        color: var(--white);
+    }
+
+    .dropdown { width: 100%; }
+
+    .dropdown-content {
+        position: static;
+        width: 100%;
+        margin-top: 4px;
+        box-shadow: none;
+        background: rgba(193, 18, 31, 0.1);
+    }
+
+    .dropdown:hover .dropdown-content { display: none; }
+    .dropdown.open .dropdown-content { display: block; }
+
+    .banner-section { padding-top: 118px; }
+}
+
+@media (max-width: 768px) {
+    .page-banner { padding-top: 104px; }
+    .page-banner.height-short { min-height: 220px; }
+    .page-banner.height-medium { min-height: 270px; }
+    .page-banner.height-tall { min-height: 320px; }
+    section.has-page-image > .container.page-panel {
+        max-width: calc(100% - 24px);
+        margin-bottom: 40px;
+        padding-inline: 16px;
+    }
+    #rules-list.rules-columns {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 36px;
+    }
+    .banner-content h1 { font-size: 2.8rem; }
+    .banner-content p { font-size: 1.1rem; }
+    .hero-logo { width: 150px; height: 150px; }
+    .job-btns { grid-template-columns: 1fr; }
+    .activation-card { padding: 26px 18px; }
+    .rule-header { padding: 13px 16px; gap: 10px; }
+    .rule-title { font-size: 1.02rem; }
+    .rule-count { display: none; }
+    .rule-body { padding: 18px 16px 20px; }
+    .laws-list li { padding-inline-start: 2.9rem; font-size: 0.98rem; }
+    .laws-list li::before { width: 2rem; height: 2rem; }
+    .coming-soon-card { padding: 44px 22px; }
+    .activation-option { width: 150px; }
+    .option-image-wrapper { width: 140px; height: 140px; }
+    .activation-links { padding: 22px 16px; }
+    .dsc-btn { padding: 14px 24px; font-size: 0.95rem; }
+    .section-desc { font-size: 1rem; margin-bottom: 30px; }
+    .modal-card { padding: 28px 20px 22px; }
+    .site-footer { padding: 28px 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* ---------- rules groups ---------- */
+/* Several rule lists share the width side by side instead of stacking. */
+#rules-list.rules-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 28px;
+    align-items: start;
+}
+
+.rules-group {
+    min-width: 0;
+}
+
+#rules-list.rules-columns .rules-group {
+    padding: 4px;
+}
+
+.rules-group-head {
+    margin: 0 auto 22px;
+    max-width: 820px;
+    text-align: center;
+}
+
+.rules-group-title {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1.5;
+}
+
+.rules-group-desc {
+    margin-top: 8px;
+    color: var(--text-muted);
+    font-size: 1rem;
+    line-height: 1.9;
+}
+
+.rules-group .rules-list {
+    margin-top: 0;
+}
+
+/* ---------- custom pages ---------- */
+.page-blocks {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    max-width: var(--content-width);
+    margin: 0 auto;
+}
+
+.page-text {
+    color: var(--text-light);
+    font-size: 1.06rem;
+    line-height: 2;
+    white-space: pre-line;
+}
+
+.page-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.page-list li {
+    position: relative;
+    padding: 14px 20px 14px 20px;
+    padding-inline-start: 2.6rem;
+    background: color-mix(in srgb, var(--bg-plum) 88%, transparent);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-md);
+    line-height: 1.9;
+}
+
+.page-list li::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 1rem;
+    top: 50%;
+    width: 9px;
+    height: 9px;
+    margin-top: -4px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 320px));
+    justify-content: center;
+    gap: 26px;
+}
+
+.info-card {
+    background: var(--bg-plum);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--card-shadow);
+    display: flex;
+    flex-direction: column;
+    transition: var(--transition);
+}
+
+.info-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--primary-light);
+}
+
+.info-media {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    background:
+        radial-gradient(circle at 72% 18%, var(--primary-glow), transparent 62%),
+        linear-gradient(135deg, var(--primary-deep), var(--bg-night));
+    overflow: hidden;
+}
+
+.info-media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+    background-size: 18px 18px;
+    opacity: 0.7;
+    pointer-events: none;
+}
+
+.info-media img {
+    position: relative;
+    z-index: 1;
+}
+
+.info-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.info-body {
+    padding: 20px 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.info-title {
+    color: var(--primary-light);
+    font-size: 1.15rem;
+    font-weight: 800;
+}
+
+.info-text {
+    color: var(--text-muted);
+    line-height: 1.9;
+    font-size: 0.98rem;
+}
+
+@media (max-width: 600px) {
+    .page-list li {
+        padding-inline-start: 2.2rem;
+    }
+
+    .info-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}</style>
+</head>
+<body>
+    <a class="skip-link" href="#main-content">تجاوز إلى المحتوى</a>
+
+    <div class="glass-bg" aria-hidden="true">
+        <span class="blob blob-1"></span>
+        <span class="blob blob-2"></span>
+    </div>
+
+    <header>
+        <a class="logo-area" href="#home" data-section="home" aria-label="الرئيسية">
+            <img src="logo.svg" alt="The Realm Cfw" class="header-logo" id="site-logo">
+            <span class="brand-name" id="site-brand">The Realm Cfw</span>
+        </a>
+
+        <nav id="main-nav" aria-label="التنقل الرئيسي">
+            <a href="#home" data-section="home" class="nav-link active">الرئيسية</a>
+            <a href="#rules" data-section="rules" class="nav-link">القوانين</a>
+            <a href="#store" data-section="store" class="nav-link">المتجر</a>
+            <a href="#jobs" data-section="jobs" class="nav-link">تقديم وظائف</a>
+            <div class="dropdown" id="servers-dropdown">
+                <a href="#servers" data-section="servers" class="nav-link" id="servers-nav-link" aria-haspopup="true" aria-expanded="false">السيرفرات</a>
+                <div class="dropdown-content" id="servers-dropdown-content"></div>
+            </div>
+            <a href="#members" data-section="members" class="nav-link">المؤسسين</a>
+            <a href="#activation" data-section="activation" class="nav-link">التفعيل</a>
+        </nav>
+
+        <div class="header-actions">
+            <button type="button" class="admin-entry" id="admin-entry" aria-haspopup="dialog">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M12 2.75a4.25 4.25 0 0 0-4.25 4.25V9H7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-.75V7A4.25 4.25 0 0 0 12 2.75Zm2.25 6.25h-4.5V7a2.25 2.25 0 1 1 4.5 0v2Z"/>
+                </svg>
+                <span class="admin-entry-label">لوحة التحكم</span>
+            </button>
+            <button class="mobile-menu-btn" type="button" aria-label="فتح القائمة" aria-expanded="false" aria-controls="main-nav">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <section id="home" class="active">
+            <div class="banner-section">
+                <img src="logo.svg" class="hero-logo" alt="The Realm Cfw Logo" id="hero-logo">
+                <div class="banner-content">
+                    <h1 id="hero-title">The Realm Cfw</h1>
+                    <p id="hero-description">سيرفر لايف سيتي هو مجتمع متكامل يهدف لتقديم تجربة حياة واقعية فريدة من نوعها، نركز على الاحترافية والعدالة وبناء مجتمع مترابط وممتع لجميع اللاعبين.</p>
+                    <div class="hero-actions">
+                        <a href="#" class="dsc-btn" id="hero-discord">
+                            <img src="discord.svg" class="dsc-icon" alt="" aria-hidden="true">
+                            <span id="hero-discord-label">سيرفر الديسكورد</span>
+                        </a>
+                        <a href="#" class="dsc-btn x-btn" data-soon="حسابنا في X">
+                            <img src="x.svg" class="dsc-icon" alt="" aria-hidden="true">
+                            حسابنا في X
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="rules">
+            <div class="container">
+                <div class="section-title">
+                    <h2 id="rules-title">قوانين السيرفر</h2>
+                    <div class="title-line"></div>
+                </div>
+                <p class="section-desc" id="rules-description" hidden></p>
+                <div class="rules-list" id="rules-list"></div>
+            </div>
+        </section>
+
+        <section id="store">
+            <div class="container">
+                <div class="section-title">
+                    <h2 id="store-title">المتجر</h2>
+                    <div class="title-line"></div>
+                </div>
+                <p class="section-desc" id="store-description"></p>
+                <div class="store-grid" id="store-grid"></div>
+            </div>
+        </section>
+
+        <section id="jobs">
+            <div class="coming-soon-card">
+                <h2>تقديم وظائف</h2>
+                <div class="job-btns">
+                    <a class="job-btn" href="#" data-job>تقديم الشرطة</a>
+                    <a class="job-btn" href="#" data-job>تقديم الصحة</a>
+                    <a class="job-btn" href="#" data-job>تقديم وزارة العدل</a>
+                </div>
+                <div class="job-status">التقديمات مغلقة حالياً</div>
+            </div>
+        </section>
+
+        <section id="servers">
+            <div class="container">
+                <div class="section-title">
+                    <h2 id="servers-title">السيرفرات</h2>
+                    <div class="title-line"></div>
+                </div>
+                <p class="section-desc" id="servers-description"></p>
+                <div class="servers-grid" id="servers-grid"></div>
+            </div>
+        </section>
+
+        <section id="members">
+            <div class="container">
+                <div class="section-title">
+                    <img src="icons/users.svg" class="section-icon-img" alt="" aria-hidden="true">
+                    <h2 id="founders-title">المؤسسين</h2>
+                    <div class="title-line"></div>
+                </div>
+                <p class="section-desc" id="founders-description" hidden></p>
+                <div class="members-grid" id="founders-grid"></div>
+            </div>
+        </section>
+
+        <section id="activation">
+            <div class="container">
+                <div class="section-title">
+                    <h2>التفعيل</h2>
+                    <div class="title-line"></div>
+                </div>
+
+                <div id="terms-container" class="activation-card">
+                    <div class="terms-content">
+                        <h3>الشروط العامة</h3>
+                        <ul class="terms-list">
+                            <li>العمر المسموح لدخول المدينة: 13 سنة فما فوق.</li>
+                            <li>شخصيتان فقط لكل لاعب، والدخول من جهازك الشخصي.</li>
+                            <li>اسم الشخصية بالعربية دون رموز أو تشكيل أو أسماء مشاهير.</li>
+                            <li>الشخصيات الإضافية تُشترى من المتجر فقط.</li>
+                            <li>أي مخالفة للشروط تُراجع من الإدارة قبل القبول.</li>
+                        </ul>
+                    </div>
+                    <div class="activation-buttons">
+                        <button type="button" class="activation-option" id="agree-option">
+                            <span class="option-image-wrapper">
+                                <img src="icons/agree.svg" class="option-image" alt="Agree">
+                            </span>
+                            <span class="option-label">الموافقة على الشروط</span>
+                        </button>
+                        <button type="button" class="activation-option" id="disagree-option">
+                            <span class="option-image-wrapper">
+                                <img src="icons/disagree.svg" class="option-image" alt="Disagree">
+                            </span>
+                            <span class="option-label">غير موافق على الشروط</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="activation-form-container" class="activation-card" hidden>
+                    <h3 id="activation-form-title">طلب التفعيل</h3>
+                    <p class="form-note" id="activation-form-note" hidden></p>
+                    <form id="activation-form" novalidate></form>
+                </div>
+
+                <div class="activation-links" id="activation-links" hidden>
+                    <h3>روابط التفعيل</h3>
+                    <div class="activation-links-grid" id="activation-links-grid"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <img src="logo.svg" alt="" class="footer-logo" id="footer-logo">
+                <span id="footer-site-name">The Realm Cfw</span>
+            </div>
+            <p id="footer-text">جميع الحقوق محفوظة لمجتمع The Realm Cfw.</p>
+            <a href="#" class="footer-discord" id="footer-discord">
+                <img src="discord.svg" alt="" aria-hidden="true">
+                <span>ديسكورد</span>
+            </a>
+        </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <div class="modal-backdrop" id="admin-login-modal" hidden>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="admin-login-title">
+            <button type="button" class="modal-close" id="admin-login-close" aria-label="إغلاق">×</button>
+            <div class="modal-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false"><path d="M12 2.75a4.25 4.25 0 0 0-4.25 4.25V9H7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-.75V7A4.25 4.25 0 0 0 12 2.75Zm2.25 6.25h-4.5V7a2.25 2.25 0 1 1 4.5 0v2Z"/></svg>
+            </div>
+            <h2 id="admin-login-title">الدخول إلى لوحة التحكم</h2>
+            <p class="modal-subtitle">أدخل كلمة مرور الإدارة للمتابعة.</p>
+            <form id="admin-login-form">
+                <div class="form-group">
+                    <label for="admin-password">كلمة المرور</label>
+                    <input id="admin-password" type="password" autocomplete="current-password" required>
+                </div>
+                <p class="form-error" id="admin-login-error" role="alert" hidden></p>
+                <button type="submit" class="submit-btn" id="admin-login-submit">دخول</button>
+                <p class="modal-note">الجلسة محمية وتنتهي تلقائياً بعد 12 ساعة.</p>
+            </form>
+        </div>
+    </div>
+
+    <template id="site-data">{"general":{"siteName":"The Realm Cfw","description":"سيرفر ذا ريلم (The Realm CFW) هو مجتمع متكامل ومطور بعناية، يهدف إلى تقديم تجربة حياة واقعية (Roleplay) فريدة من نوعها ومختلفة عن المألوف. نركز في ذا ريلم على أعلى معايير الاحترافية، العدالة، والانضباط لبناء مجتمع مترابط وممتع يرحب بجميع اللاعبين ويحترم أوقاتهم وإبداعهم في تقمص الأدوار.","discordUrl":"https://discord.com/invite/re-1","logoUrl":"/uploads/d43218de-7962-43b3-a302-c317b183a9c2.webp","bannerUrl":"/uploads/847d04ec-6fe5-4b36-bb12-6e9e540c1e55.jpg"},"sections":{"items":[{"id":"home","kind":"builtin","label":"الرئيسية","visible":true,"banner":{"imageUrl":"/uploads/847d04ec-6fe5-4b36-bb12-6e9e540c1e55.jpg","height":"tall","overlay":45,"position":"center","showTitle":true}},{"id":"rules","kind":"builtin","label":"القوانين","visible":true,"banner":{"imageUrl":"/uploads/0c4933ba-fcf5-47b3-911b-256bf5f93a2e.jpg","height":"medium","overlay":45,"position":"center","showTitle":true}},{"id":"store","kind":"builtin","label":"المتجر","visible":true,"banner":{"imageUrl":"/uploads/3fc6a8c0-f070-4c32-8059-67ea0bed728b.jpg","height":"medium","overlay":45,"position":"center","showTitle":true}},{"id":"jobs","kind":"builtin","label":"تقديم وظائف","visible":true,"banner":{"imageUrl":"/uploads/dcf7d3a7-9e93-49fc-a374-def6fdf36777.jpg","height":"medium","overlay":45,"position":"center","showTitle":true}},{"id":"servers","kind":"builtin","label":"السيرفرات","visible":true,"banner":{"imageUrl":"/uploads/8f539f1c-6a50-4c36-90db-058e1d06cb13.jpg","height":"medium","overlay":45,"position":"center","showTitle":true}},{"id":"members","kind":"builtin","label":"المؤسسين","visible":true,"banner":{"imageUrl":"/uploads/a863f743-1db6-45ff-8215-60902bcc1eb0.jpg","height":"medium","overlay":45,"position":"center","showTitle":true}},{"id":"activation","kind":"builtin","label":"التفعيل","visible":true,"banner":{"imageUrl":"/uploads/76943088-e9b8-4acf-8818-d336e7e434b8.jpg","height":"medium","overlay":45,"position":"center","showTitle":true}}]},"rulesGroups":[{"id":"group-main","title":"قوانين السيرفر","description":"","categories":[{"id":"rule-nlr","title":"قوانين الحياة الجديدة - NLR","laws":[{"id":"law-nlr-1","text":"عند سقوط شخصيتك فاقدة للوعي لا تملك القدرة على الكلام أو الحركة أو استخدام أي معلومات. إذا أنقذك مسعف تستعيد الأحداث، أما الإبرة في عيادة خاصة فتمسح ذاكرتك من كل ما وقع، بما فيه العداوات."}]},{"id":"rule-powergaming","title":"الباور جيمنج - PowerGaming","laws":[{"id":"law-powergaming-1","text":"استخدام وسائل غير موجودة في العالم للحصول على ميزة، أو التصرف بما يخرج عن المنطق والواقعية. كل موقف يمنح شخصيتك قدرة لا تملكها يُحسب باور جيمنج."}]},{"id":"rule-nvl","title":"الخوف على الحياة - NVL","laws":[{"id":"law-nvl-1","text":"الخوف على حياتك أساس كل موقف خطير. عندما تهددك أداة أو سلاح يجب أن تتصرف كشخص يخاف على نفسه، لا كشخص واثق بأنه لا يُهزم."}]},{"id":"rule-metagaming","title":"الميتا جيمنج Metagaming","laws":[{"id":"law-metagaming-1","text":"أي معلومة تصل إليك من خارج المدينة — بث، ديسكورد، مقطع فيديو — لا يعرفها شخصيتك. استخدامها في اللعب مخالفة مباشرة."}]},{"id":"rule-rdm","title":"القتل العشوائي - RDM","laws":[{"id":"law-rdm-1","text":"قتل شخص دون سبب أو تهديد أو عداوة قائمة ممنوع تماماً، ويسقط حقك في اللعب داخل المدينة إلى أن تنظر الإدارة في الواقعة."}]},{"id":"rule-life","title":"قانون تقدير الحياة - The Realm Cfw","laws":[{"id":"law-life-1","text":"احفظ حياتك وحياة الآخرين، ولا تتهور. لا تقاوم من يحمل سلاحاً وأنت أعزل، وحاور قبل أن تضع حياة أحد على المحك. حق الدفاع عن النفس يبقى مشروعاً عند الضرورة القصوى."}]},{"id":"rule-general-terms","title":"القوانين العامة والشروط: شروط عامة","laws":[{"id":"law-gt-1","text":"العمر المسموح 13 سنة فما فوق."},{"id":"law-gt-2","text":"الاسم بالعربية فقط، دون رموز أو تشكيل أو أسماء مشاهير."},{"id":"law-gt-3","text":"شخصيتان كحد أقصى، والدخول من جهازك الشخصي."},{"id":"law-gt-4","text":"الشخصيات الإضافية تُشترى من المتجر فقط."}]},{"id":"rule-general-play","title":"القوانين العامة والشروط: اللعب والبث","laws":[{"id":"law-gp-1","text":"ممنوع ستريم سنايب أو متابعة بث أثناء اللعب."},{"id":"law-gp-2","text":"التواصل الخارجي مع لاعبين أثناء اللعب ممنوع."},{"id":"law-gp-3","text":"ممنوع الاعتداء على البوتات، فهي مواطنون."},{"id":"law-gp-4","text":"لا تعويض عن خسارة الأموال أو الأغراض بسبب التحلل أو المستشفى."}]},{"id":"rule-general-behavior","title":"القوانين العامة والشروط: السلوك","laws":[{"id":"law-gb-1","text":"القذف والشتم والطائفية والسياسة والدين ممنوع (باند نهائي)."},{"id":"law-gb-2","text":"مشاركة حساباتك أو معلوماتك الشخصية مخالفة نهائية."},{"id":"law-gb-3","text":"ممنوع استغلال خدمات الجوال للخطف أو القتل."},{"id":"law-gb-4","text":"التحويلات الكبيرة تتطلب معرفة رول بلاي لا تقل عن أسبوع."}]},{"id":"rule-driving","title":"قوانين القيادة","laws":[{"id":"law-dr-1","text":"القيادة واقعية دائماً:"},{"id":"law-dr-2","text":"لا سرعة مفرطة بدون سبب."},{"id":"law-dr-3","text":"لا قطع إشارات عشوائي."},{"id":"law-dr-4","text":"لا تهور على الأرصفة أو الجسور."},{"id":"law-dr-5","text":"ممنوع رفع الدباب والنط من العوائق."},{"id":"law-dr-6","text":"المخالفة = تحذير باور جيمنج أو باند."}]},{"id":"rule-warns","title":"نظام الوورنات (التحذيرات)","laws":[{"id":"law-wa-1","text":"الوورنات ليست العقوبة الوحيدة، فبعض المخالفات مستثناة منها:"},{"id":"law-wa-2","text":"1 وورن — بدون إجراء."},{"id":"law-wa-3","text":"2 وورن — باند 12 ساعة."},{"id":"law-wa-4","text":"3 وورن — بدون إجراء."},{"id":"law-wa-5","text":"4 وورن — باند 24 ساعة."},{"id":"law-wa-6","text":"6 وورن — باند 3 أيام."},{"id":"law-wa-7","text":"8 وورن — باند 7 أيام."},{"id":"law-wa-8","text":"10 وورن — باند 10 أيام."},{"id":"law-wa-9","text":"12 وورن — باند أسبوعين."},{"id":"law-wa-10","text":"14 وورن — باند 3 أسابيع."},{"id":"law-wa-11","text":"15 وورن — باند 3 أشهر أو نهائي."}]},{"id":"rule-police-stop","title":"قوانين الشرطة: إيقاف الخدمات والمداهمات","laws":[{"id":"law-ps-1","text":"إيقاف الخدمات والمداهمة بأمر من المحكمة فقط."},{"id":"law-ps-2","text":"مسؤول الحالة يتحمل مسؤولية أفراده في أي مخالفة."},{"id":"law-ps-3","text":"لا يُخرج العسكري سلاحه قبل أن يُخرج المجرم سلاحه."},{"id":"law-ps-4","text":"استخدام نفس فئة السلاح المستخدم، إلا بأمر قيادة."},{"id":"law-ps-5","text":"التمييز في التعامل يحوّل الواقعة إلى مراجعة رقابية."}]},{"id":"rule-police-conduct","title":"قوانين الشرطة: سلوك رجل الأمن","laws":[{"id":"law-pc-1","text":"التهذيب واللباقة مع المواطنين والزملاء، وضبط الأعصاب مهما بلغ الضغط."},{"id":"law-pc-2","text":"لا فساد ولا تمرد: كل عمل مخالف يُبلّغ عنه وتُتخذ بحقه إجراءات تأديبية قد تصل إلى إنهاء الخدمة."}]}]},{"id":"8cbb1882-55ce-42b0-a5e1-3feff7ce99f9","title":"قوانين الرول بلاي","description":"","categories":[]}],"store":[],"servers":[],"founders":[{"id":"founder-naif","name":"ابو نايف","role":"الاونر شيب و مبرمج الماب","discordUsername":"","avatarUrl":"/uploads/90b6bfe1-6754-4e16-98bb-ce31a2ddaf90.png"},{"id":"founder-khaled","name":"خالد الهاجري","role":"اونر و مسؤول عن سيرفر و مشرف الادارة و الرقابة","discordUsername":".c4a7.","avatarUrl":"/avatar.svg"},{"id":"founder-ahmed","name":"احمد","role":"فاوندر نائب الهاجري في مسؤولية السيرفر و مسؤول الادارة","discordUsername":"","avatarUrl":"/avatar.svg"}],"activation":{"defaultUrl":"","form":{"title":"طلب التفعيل","note":"","parts":[{"id":"part-identity","title":"الجزء الأول: معلومات الشخصية","note":"","questions":[{"id":"q-email","label":"بريدك الإلكتروني؟","type":"email","required":true,"placeholder":"name@example.com","help":"نرسل عليه نتيجة طلبك، ولن يظهر لأحد."},{"id":"q-discord","label":"اكتب ايدي حسابك (ID) في ديسكورد؟","type":"text","required":true,"placeholder":"مثال: 14243769353450333060","help":""},{"id":"q-roblox","label":"اكتب يوزرك في روبلوكس؟","type":"text","required":true,"placeholder":"","help":""},{"id":"q-real","label":"شرفنا باسمك وعمرك الحقيقيين؟","type":"text","required":true,"placeholder":"","help":""},{"id":"q-char","label":"اسم الشخصية الأول والأخير، تاريخ ميلادها، ولغتها؟","type":"text","required":true,"placeholder":"","help":""},{"id":"q-story","label":"ما قصة الشخصية؟ (من 5 إلى 10 أسطر)","type":"textarea","required":true,"placeholder":"","help":"يوجد تعريف بطريقة الكتابة في الديسكورد، راجعه قبل كتابة القصة."},{"id":"q-pros","label":"ما إيجابيات وسلبيات الشخصية من القصة؟","type":"textarea","required":true,"placeholder":"","help":""},{"id":"q-exp","label":"هل لديك خبرة سابقة في تقمص الشخصيات؟ اكتب عنها","type":"textarea","required":true,"placeholder":"","help":""},{"id":"q-reason","label":"ما سبب رغبتك في دخول المدينة؟","type":"textarea","required":true,"placeholder":"","help":""}]},{"id":"part-scenarios","title":"الجزء الثاني: كيف ستتصرف شخصيتك؟","note":"اربط تصرفاتك بالمواقف التالية بشخصيتك. عدم تطابق التصرفات مع بيانات الجزء الأول يقلل فرص القبول.","questions":[{"id":"q-s1","label":"خطفت شخصاً ذا سلطة إجرامية في المدينة أثناء سطو مسلح، ماذا تفعل؟","type":"textarea","required":true,"placeholder":"","help":""},{"id":"q-s2","label":"وجدت سيارة مركونة في زقاق وفيها شحنة مشبوهة، ماذا تفعل؟","type":"textarea","required":true,"placeholder":"","help":""},{"id":"q-s3","label":"شخص يسحب سلاحه خلفك أثناء إصلاح سيارتك ويطلب مفاتيحك، ماذا تقول وتفعل؟","type":"textarea","required":true,"placeholder":"","help":""},{"id":"q-s4","label":"سائق أجرة، وصلك طلبان: الأول لحي فاره بمبلغ 13$، والثاني إلى حي مشبوه جنوب المدينة. ماذا تختار ولماذا؟","type":"textarea","required":true,"placeholder":"","help":""}]}]},"buttons":[]},"customization":{"colors":{"primary":"#c1121f","accent":"#f2b705","background":"#0f172a","card":"#1e0f26","text":"#f8fafc","border":"#c1121f"},"fontSize":"medium","texts":{"heroButton":"سيرفر الديسكورد","rulesTitle":"قوانين السيرفر","rulesDesc":"","storeTitle":"المتجر","storeDesc":"","serversTitle":"السيرفرات","serversDesc":"اختر السيرفر المناسب وانضم إلى المدينة.","foundersTitle":"المؤسسين","foundersDesc":"","footerText":"جميع الحقوق محفوظة لمجتمع The Realm cfw."},"typography":{"globals":{}}}}</template>
+
+    <script>/* The Realm Cfw — public site renderer.
+   Content is served by the admin backend (or embedded as a build snapshot). */
+
+const BASE_PATH = (document.querySelector('meta[name="base-path"]')?.content || '').replace(/\/$/, '');
+const withBase = (value) => (value ? BASE_PATH + value : value);
+
+const FONT_STACKS = {
+  Cairo: "'Cairo', sans-serif",
+  Tajawal: "'Tajawal', 'Cairo', sans-serif",
+  Almarai: "'Almarai', 'Cairo', sans-serif",
+  'Noto Kufi Arabic': "'Noto Kufi Arabic', 'Cairo', sans-serif",
+  'Readex Pro': "'Readex Pro', 'Cairo', sans-serif",
+  Changa: "'Changa', 'Cairo', sans-serif",
+};
+
+const DEFAULT_LABELS = {
+  home: 'الرئيسية',
+  rules: 'القوانين',
+  store: 'المتجر',
+  jobs: 'تقديم وظائف',
+  servers: 'السيرفرات',
+  members: 'المؤسسين',
+  activation: 'التفعيل',
+};
+
+let sectionIds = Object.keys(DEFAULT_LABELS);
+let dropdownDocumentBound = false;
+
+const state = {
+  site: null,
+  sessionChecked: false,
+  authenticated: false,
+  toastTimer: null,
+};
+
+/* ---------- small helpers ---------- */
+
+function byId(id) {
+  return document.getElementById(id);
+}
+
+function text(id, value) {
+  const el = byId(id);
+  if (el) el.textContent = value == null ? '' : String(value);
+}
+
+function setDescription(id, value) {
+  const el = byId(id);
+  if (!el) return;
+  const hasValue = typeof value === 'string' && value.trim().length > 0;
+  el.textContent = hasValue ? value : '';
+  el.hidden = !hasValue;
+}
+
+function safeLink(value) {
+  if (typeof value !== 'string' || !value.trim()) return '';
+  const trimmed = value.trim();
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return '';
+}
+
+function assetUrl(value) {
+  if (typeof value !== 'string' || !value.trim()) return '';
+  const trimmed = value.trim();
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (/^data:/i.test(trimmed)) return '';
+  if (trimmed.startsWith('/')) return withBase(trimmed);
+  return withBase('/' + trimmed.replace(/^\.?\//, ''));
+}
+
+function setImage(el, url, fallbackAlt) {
+  if (!el) return;
+  const safe = assetUrl(url);
+  if (safe) {
+    el.src = safe;
+    el.alt = fallbackAlt || '';
+    el.hidden = false;
+  } else {
+    el.removeAttribute('src');
+    el.alt = '';
+    el.hidden = true;
+  }
+}
+
+function setLink(el, value) {
+  if (!el) return;
+  const safe = safeLink(value);
+  if (safe) {
+    el.href = safe;
+    el.target = '_blank';
+    el.rel = 'noopener noreferrer';
+    el.removeAttribute('aria-disabled');
+    delete el.dataset.unavailable;
+  } else {
+    el.removeAttribute('href');
+    el.setAttribute('aria-disabled', 'true');
+    el.dataset.unavailable = '1';
+  }
+}
+
+function isValidHex(value) {
+  return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
+}
+
+function hexToRgb(hex) {
+  const clean = hex.replace('#', '');
+  return {
+    r: parseInt(clean.slice(0, 2), 16),
+    g: parseInt(clean.slice(2, 4), 16),
+    b: parseInt(clean.slice(4, 6), 16),
+  };
+}
+
+function rgbToHex(r, g, b) {
+  const clamp = (value) => Math.max(0, Math.min(255, Math.round(value)));
+  return '#' + [clamp(r), clamp(g), clamp(b)].map((v) => v.toString(16).padStart(2, '0')).join('');
+}
+
+function mixHex(a, b, weight) {
+  if (!isValidHex(a) || !isValidHex(b)) return a || b;
+  const ca = hexToRgb(a);
+  const cb = hexToRgb(b);
+  const w = Math.max(0, Math.min(1, weight));
+  return rgbToHex(
+    ca.r + (cb.r - ca.r) * w,
+    ca.g + (cb.g - ca.g) * w,
+    ca.b + (cb.b - ca.b) * w
+  );
+}
+
+function rgba(hex, alpha) {
+  if (!isValidHex(hex)) return 'rgba(193, 18, 31, ' + alpha + ')';
+  const { r, g, b } = hexToRgb(hex);
+  return 'rgba(' + r + ', ' + g + ', ' + b + ', ' + alpha + ')';
+}
+
+/* ---------- typography ---------- */
+
+function familyStack(value) {
+  return FONT_STACKS[value] || '';
+}
+
+function resolveTypography(site, override, globalKey) {
+  const globals =
+    site && site.customization && site.customization.typography && site.customization.typography.globals
+      ? site.customization.typography.globals
+      : {};
+  const base = (globalKey && globals[globalKey]) || {};
+  const local = override && typeof override === 'object' ? override : {};
+  return {
+    family: local.family || base.family || '',
+    size: local.size || base.size || 0,
+    weight: local.weight || base.weight || 0,
+  };
+}
+
+function applyTypography(el, site, override, globalKey) {
+  if (!el) return;
+  const t = resolveTypography(site, override, globalKey);
+  if (t.family) {
+    const stack = familyStack(t.family);
+    if (stack) el.style.fontFamily = stack;
+  }
+  if (t.size) {
+    const size = Number(t.size);
+    if (Number.isFinite(size)) el.style.fontSize = 'min(' + Math.round(size) + 'px, 9vw)';
+  }
+  if (t.weight) {
+    const weight = Number(t.weight);
+    if (Number.isFinite(weight)) el.style.fontWeight = String(Math.round(weight));
+  }
+}
+
+/* ---------- theme ---------- */
+
+function applyTheme(customization) {
+  const customizationSafe = customization || {};
+  const colors = customizationSafe.colors || {};
+  const primary = isValidHex(colors.primary) ? colors.primary : '#c1121f';
+  const accent = isValidHex(colors.accent) ? colors.accent : '#f2b705';
+  const background = isValidHex(colors.background) ? colors.background : '#0f172a';
+  const card = isValidHex(colors.card) ? colors.card : '#1e0f26';
+  const textColor = isValidHex(colors.text) ? colors.text : '#f8fafc';
+  const border = isValidHex(colors.border) ? colors.border : primary;
+
+  const root = document.documentElement;
+  root.style.setProperty('--primary', primary);
+  root.style.setProperty('--primary-light', mixHex(primary, '#ffffff', 0.38));
+  root.style.setProperty('--primary-dark', mixHex(primary, '#000000', 0.34));
+  root.style.setProperty('--primary-deep', mixHex(primary, background, 0.78));
+  root.style.setProperty('--primary-glow', rgba(primary, 0.45));
+  root.style.setProperty('--accent', accent);
+  root.style.setProperty('--accent-soft', rgba(accent, 0.16));
+  root.style.setProperty('--bg-night', background);
+  root.style.setProperty('--bg-dark', mixHex(background, '#000000', 0.18));
+  root.style.setProperty('--bg-plum', card);
+  root.style.setProperty('--bg-glow', mixHex(primary, background, 0.72));
+  root.style.setProperty('--text-light', textColor);
+  root.style.setProperty('--text-muted', mixHex(textColor, background, 0.38));
+  root.style.setProperty('--border-color', border);
+  root.style.setProperty('--border-soft', rgba(border, 0.32));
+  root.style.setProperty('--glass-red', rgba(primary, 0.12));
+
+  const fontSizes = { small: '14px', medium: '16px', large: '18px' };
+  root.style.fontSize = fontSizes[customizationSafe.fontSize] || '16px';
+  root.style.setProperty('--font-scale', customizationSafe.fontSize || 'medium');
+
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeMeta) themeMeta.setAttribute('content', background);
+}
+
+/* ---------- section navigation ---------- */
+
+function closeMobileMenu() {
+  const nav = byId('main-nav');
+  const btn = document.querySelector('.mobile-menu-btn');
+  if (!nav || !btn) return;
+  nav.classList.remove('mobile-active');
+  btn.classList.remove('active');
+  btn.setAttribute('aria-expanded', 'false');
+}
+
+function setActiveSection(id) {
+  const target = sectionIds.includes(id) ? id : 'home';
+  document.querySelectorAll('main section').forEach((section) => {
+    section.classList.toggle('active', section.id === target);
+  });
+  document.querySelectorAll('[data-section]').forEach((link) => {
+    link.classList.toggle('active', link.dataset.section === target && link.classList.contains('nav-link'));
+  });
+  closeMobileMenu();
+  const nav = byId('main-nav');
+  if (nav) nav.classList.remove('mobile-active');
+}
+
+function showSection(id, options = {}) {
+  const target = sectionIds.includes(id) ? id : 'home';
+  if (!options.keepHash && history.replaceState) {
+    history.replaceState(null, '', '#' + target);
+  }
+  setActiveSection(target);
+  if (!options.noScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleMobileMenu() {
+  const nav = byId('main-nav');
+  const btn = document.querySelector('.mobile-menu-btn');
+  if (!nav || !btn) return;
+  const open = !nav.classList.contains('mobile-active');
+  nav.classList.toggle('mobile-active', open);
+  btn.classList.toggle('active', open);
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+
+/* ---------- toast ---------- */
+
+function showToast(message) {
+  const toast = byId('toast');
+  if (!toast) return;
+  toast.textContent = message;
+  toast.classList.add('visible');
+  clearTimeout(state.toastTimer);
+  state.toastTimer = setTimeout(() => toast.classList.remove('visible'), 2800);
+}
+
+/* ---------- rendering ---------- */
+
+function renderRuleCategory(list, category, index, groupId, site) {
+  const card = document.createElement('article');
+  card.className = 'rule-card';
+
+  const header = document.createElement('button');
+  header.type = 'button';
+  header.className = 'rule-header';
+  header.setAttribute('aria-expanded', 'false');
+  const bodyId = 'rule-body-' + groupId + '-' + index;
+  header.setAttribute('aria-controls', bodyId);
+
+  const badge = document.createElement('span');
+  badge.className = 'rule-icon';
+  badge.textContent = String(index + 1);
+
+  const title = document.createElement('span');
+  title.className = 'rule-title';
+  title.textContent = category.title || 'فئة بدون عنوان';
+  title.dataset.typo = 'categoryTitle';
+  applyTypography(title, site, category.typography, 'categoryTitle');
+
+  const laws = Array.isArray(category.laws) ? category.laws : [];
+  const count = document.createElement('span');
+  count.className = 'rule-count';
+  count.textContent = laws.length + ' قانون';
+
+  const chevron = document.createElement('span');
+  chevron.className = 'rule-chevron';
+  chevron.setAttribute('aria-hidden', 'true');
+
+  header.append(badge, title, count, chevron);
+
+  const body = document.createElement('div');
+  body.className = 'rule-body';
+  body.id = bodyId;
+
+  if (laws.length) {
+    const ol = document.createElement('ol');
+    ol.className = 'laws-list';
+    laws.forEach((law) => {
+      const li = document.createElement('li');
+      const span = document.createElement('span');
+      span.className = 'law-text';
+      span.textContent = law.text || '';
+      span.dataset.typo = 'law';
+      applyTypography(span, site, law.typography, 'law');
+      li.appendChild(span);
+      ol.appendChild(li);
+    });
+    body.appendChild(ol);
+  } else {
+    body.appendChild(emptyState('لا توجد قوانين في هذه الفئة', 'أضف قوانين من لوحة التحكم.'));
+  }
+
+  header.addEventListener('click', () => {
+    const open = !card.classList.contains('active');
+    card.classList.toggle('active', open);
+    header.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+
+  card.append(header, body);
+  list.appendChild(card);
+}
+
+function renderRules(groups, site, options) {
+  const container = byId('rules-list');
+  if (!container) return;
+  container.textContent = '';
+
+  const list = Array.isArray(groups) ? groups.filter((group) => group && typeof group === 'object') : [];
+  if (!list.length) {
+    container.appendChild(emptyState('لا توجد قوانين منشورة', 'يمكن للإدارة إضافة قوائم وقوانين من لوحة التحكم.'));
+    return;
+  }
+
+  /* The page states the section title once, in the banner or the heading,
+     so the first rule group must not repeat it word for word. */
+  const pageTitle = options && typeof options.pageTitle === 'string' ? options.pageTitle.trim() : '';
+  const showGroupHead = list.length > 1;
+  container.classList.toggle('rules-columns', list.length > 1);
+  list.forEach((group, groupIndex) => {
+    const block = document.createElement('div');
+    block.className = 'rules-group';
+
+    const groupTitle = typeof group.title === 'string' ? group.title.trim() : '';
+    const groupDescription = typeof group.description === 'string' ? group.description.trim() : '';
+    const repeatsHead = groupIndex === 0 && pageTitle && groupTitle === pageTitle && !groupDescription;
+    if ((showGroupHead || groupDescription) && !repeatsHead) {
+      const head = document.createElement('div');
+      head.className = 'rules-group-head';
+      if (groupTitle) {
+        const heading = document.createElement('h3');
+        heading.className = 'rules-group-title';
+        heading.textContent = groupTitle;
+        heading.dataset.typo = 'ruleGroupTitle';
+        applyTypography(heading, site, group.typography, 'ruleGroupTitle');
+        head.appendChild(heading);
+      }
+      if (groupDescription) {
+        const paragraph = document.createElement('p');
+        paragraph.className = 'rules-group-desc';
+        paragraph.textContent = groupDescription;
+        paragraph.dataset.typo = 'ruleGroupDescription';
+        applyTypography(paragraph, site, group.descriptionTypography, 'ruleGroupDescription');
+        head.appendChild(paragraph);
+      }
+      block.appendChild(head);
+    }
+
+    const categories = Array.isArray(group.categories) ? group.categories : [];
+    if (!categories.length) {
+      block.appendChild(emptyState('لا توجد فئات في هذه القائمة', 'أضف فئات وقوانين من لوحة التحكم.'));
+    } else {
+      const listEl = document.createElement('div');
+      listEl.className = 'rules-list';
+      categories.forEach((category, index) => {
+        renderRuleCategory(listEl, category, index, 'g' + groupIndex, site);
+      });
+      block.appendChild(listEl);
+    }
+
+    container.appendChild(block);
+  });
+}
+
+function emptyState(title, description) {
+  const box = document.createElement('div');
+  box.className = 'empty-state';
+  const strong = document.createElement('strong');
+  strong.textContent = title;
+  const p = document.createElement('span');
+  p.textContent = description || '';
+  box.append(strong, p);
+  return box;
+}
+
+function cardMedia(url, alt, placeholderText) {
+  const media = document.createElement('div');
+  media.className = 'product-media';
+  const safe = assetUrl(url);
+  if (safe) {
+    const img = document.createElement('img');
+    img.src = safe;
+    img.alt = alt;
+    img.loading = 'lazy';
+    media.appendChild(img);
+  } else {
+    const placeholder = document.createElement('div');
+    placeholder.className = 'media-placeholder';
+    placeholder.textContent = (placeholderText || '?').trim().charAt(0) || '★';
+    media.appendChild(placeholder);
+  }
+  return media;
+}
+
+function renderStore(items, site) {
+  const container = byId('store-grid');
+  if (!container) return;
+  container.textContent = '';
+  const list = Array.isArray(items) ? items : [];
+  if (!list.length) {
+    container.appendChild(emptyState('المتجر قيد التجهيز', 'ستظهر المنتجات هنا بعد إضافتها من لوحة التحكم.'));
+    return;
+  }
+
+  list.forEach((item) => {
+    const card = document.createElement('article');
+    card.className = 'product-card';
+
+    const media = cardMedia(item.imageUrl, item.name || 'منتج', item.name);
+    media.className = 'product-media';
+
+    const body = document.createElement('div');
+    body.className = 'product-body';
+
+    const name = document.createElement('h3');
+    name.className = 'product-name';
+    name.textContent = item.name || 'منتج';
+    name.dataset.typo = 'productName';
+    applyTypography(name, site, item.typography, 'productName');
+
+    const description = document.createElement('p');
+    description.className = 'product-description';
+    description.textContent = item.description || '';
+    description.dataset.typo = 'productDescription';
+    applyTypography(description, site, item.descriptionTypography, 'productDescription');
+
+    body.append(name, description);
+
+    if (item.price) {
+      const price = document.createElement('div');
+      price.className = 'product-price';
+      price.textContent = item.price;
+      body.appendChild(price);
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'product-actions';
+    const buy = document.createElement('a');
+    buy.className = 'btn-buy';
+    buy.textContent = 'شراء الآن';
+    const purchase = safeLink(item.purchaseUrl);
+    if (purchase) {
+      buy.href = purchase;
+      buy.target = '_blank';
+      buy.rel = 'noopener noreferrer';
+    } else {
+      buy.setAttribute('aria-disabled', 'true');
+      buy.dataset.unavailable = '1';
+      buy.textContent = 'رابط الشراء غير متوفر';
+    }
+    actions.appendChild(buy);
+    body.appendChild(actions);
+
+    card.append(media, body);
+    container.appendChild(card);
+  });
+}
+
+function renderServers(items, site) {
+  const container = byId('servers-grid');
+  if (!container) return;
+  container.textContent = '';
+  const list = Array.isArray(items) ? items : [];
+  if (!list.length) {
+    container.appendChild(emptyState('لا توجد سيرفرات مضافة', 'ستظهر السيرفرات هنا بعد إضافتها من لوحة التحكم.'));
+    return;
+  }
+
+  list.forEach((item) => {
+    const card = document.createElement('article');
+    card.className = 'server-card';
+
+    const media = cardMedia(item.imageUrl, item.name || 'سيرفر', item.name);
+    media.className = 'server-media';
+
+    const body = document.createElement('div');
+    body.className = 'server-body';
+
+    const name = document.createElement('h3');
+    name.className = 'server-name';
+    name.textContent = item.name || 'سيرفر';
+    name.dataset.typo = 'serverName';
+    applyTypography(name, site, item.typography, 'serverName');
+
+    const description = document.createElement('p');
+    description.className = 'server-description';
+    description.textContent = item.description || '';
+    description.dataset.typo = 'serverDescription';
+    applyTypography(description, site, item.descriptionTypography, 'serverDescription');
+
+    body.append(name, description);
+
+    if (item.ip) {
+      const ipRow = document.createElement('div');
+      ipRow.className = 'server-ip';
+      const code = document.createElement('code');
+      code.textContent = item.ip;
+      const copy = document.createElement('button');
+      copy.type = 'button';
+      copy.className = 'btn-copy';
+      copy.textContent = 'نسخ';
+      copy.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(item.ip);
+          showToast('تم نسخ عنوان السيرفر.');
+        } catch {
+          showToast('تعذر النسخ تلقائياً: ' + item.ip);
+        }
+      });
+      ipRow.append(code, copy);
+      body.appendChild(ipRow);
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'server-actions';
+    const connect = document.createElement('a');
+    connect.className = 'btn-buy';
+    connect.textContent = 'اتصال بالسيرفر';
+    const link = safeLink(item.connectUrl);
+    if (link) {
+      connect.href = link;
+      connect.target = '_blank';
+      connect.rel = 'noopener noreferrer';
+    } else {
+      connect.setAttribute('aria-disabled', 'true');
+      connect.dataset.unavailable = '1';
+      connect.textContent = 'رابط الاتصال غير متوفر';
+    }
+    actions.appendChild(connect);
+    body.appendChild(actions);
+
+    card.append(media, body);
+    container.appendChild(card);
+  });
+}
+
+function renderFounders(items, site) {
+  const container = byId('founders-grid');
+  if (!container) return;
+  container.textContent = '';
+  const list = Array.isArray(items) ? items : [];
+  if (!list.length) {
+    container.appendChild(emptyState('لا يوجد مؤسسون مضافون', 'ستظهر بيانات المؤسسين هنا بعد إضافتها من لوحة التحكم.'));
+    return;
+  }
+
+  list.forEach((item) => {
+    const card = document.createElement('article');
+    card.className = 'member-card';
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'avatar-wrapper';
+    const avatar = document.createElement('img');
+    avatar.className = 'member-avatar';
+    avatar.loading = 'lazy';
+    const avatarUrl = assetUrl(item.avatarUrl) || withBase('/avatar.svg');
+    avatar.src = avatarUrl;
+    avatar.alt = item.name || 'مؤسس';
+    wrapper.appendChild(avatar);
+
+    const name = document.createElement('h3');
+    name.textContent = item.name || 'مؤسس';
+    name.dataset.typo = 'founderName';
+    applyTypography(name, site, item.typography, 'founderName');
+
+    const role = document.createElement('p');
+    role.textContent = item.role || '';
+    role.dataset.typo = 'founderRole';
+    applyTypography(role, site, item.roleTypography, 'founderRole');
+
+    card.append(wrapper, name, role);
+
+    const username = (item.discordUsername || '').trim().replace(/^@+/, '');
+    if (username) {
+      const profile = /^\d{15,25}$/.test(username)
+        ? 'https://discord.com/users/' + username
+        : '';
+      const discord = profile ? document.createElement('a') : document.createElement('span');
+      discord.className = 'member-discord';
+      discord.textContent = 'Discord: @' + username;
+      if (profile) {
+        discord.href = profile;
+        discord.target = '_blank';
+        discord.rel = 'noopener noreferrer';
+      }
+      card.appendChild(discord);
+    }
+
+    container.appendChild(card);
+  });
+}
+
+function renderActivation(activation, site) {
+  const container = byId('activation-links');
+  const grid = byId('activation-links-grid');
+  if (!container || !grid) return;
+  grid.textContent = '';
+
+  const links = [];
+  if (activation && safeLink(activation.defaultUrl)) {
+    links.push({ label: 'ابدأ التفعيل', url: activation.defaultUrl, primary: true });
+  }
+  if (activation && Array.isArray(activation.buttons)) {
+    activation.buttons.forEach((button) => {
+      if (button && safeLink(button.url) && button.label) {
+        links.push({
+          label: button.label,
+          url: button.url,
+          primary: false,
+          typography: button.typography,
+        });
+      }
+    });
+  }
+
+  if (!links.length) {
+    container.hidden = true;
+    return;
+  }
+
+  links.forEach((item) => {
+    const a = document.createElement('a');
+    a.className = 'activation-link-btn' + (item.primary ? ' primary' : '');
+    a.textContent = item.label;
+    a.href = item.url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.dataset.typo = 'activationButton';
+    applyTypography(a, site, item.typography, 'activationButton');
+    grid.appendChild(a);
+  });
+  container.hidden = false;
+}
+
+/* ---------- activation form (data-driven) ---------- */
+
+function buildActivationForm(form, site) {
+  const host = byId('activation-form');
+  if (!host) return;
+  host.textContent = '';
+
+  const data = form && Array.isArray(form.parts) ? form : null;
+  if (!data || !data.parts.length) {
+    host.textContent = '';
+    return;
+  }
+
+  const title = byId('activation-form-title');
+  if (title) {
+    title.textContent = data.title || 'طلب التفعيل';
+    title.dataset.typo = 'bannerTitle';
+    applyTypography(title, site, null, 'bannerTitle');
+  }
+  const note = byId('activation-form-note');
+  if (note) {
+    note.textContent = data.note || '';
+    note.hidden = !data.note;
+  }
+
+  data.parts.forEach((part) => {
+    const section = document.createElement('div');
+    section.className = 'form-part';
+    const heading = document.createElement('h3');
+    heading.textContent = part.title || '';
+    section.appendChild(heading);
+    if (part.note) {
+      const p = document.createElement('p');
+      p.className = 'form-note';
+      p.textContent = part.note;
+      section.appendChild(p);
+    }
+
+    part.questions.forEach((question) => {
+      const group = document.createElement('div');
+      group.className = 'form-group';
+
+      const label = document.createElement('label');
+      label.setAttribute('for', 'f-' + question.id);
+      /* Stored labels may already end with a marker; never double it. */
+      const labelText = String(question.label || '').replace(/\s*\*\s*$/, '').trim();
+      label.textContent = labelText + (question.required ? ' *' : '');
+      group.appendChild(label);
+
+      let input;
+      if (question.type === 'textarea') {
+        input = document.createElement('textarea');
+        input.rows = 4;
+      } else {
+        input = document.createElement('input');
+        input.type = question.type === 'email' ? 'email' : 'text';
+        if (question.type === 'email') {
+          input.autocomplete = 'email';
+          input.dir = 'ltr';
+        }
+      }
+      input.id = 'f-' + question.id;
+      input.name = question.id;
+      input.dataset.questionId = question.id;
+      if (question.required) input.required = true;
+      if (question.placeholder) input.placeholder = question.placeholder;
+      group.appendChild(input);
+
+      if (question.help) {
+        const help = document.createElement('small');
+        help.textContent = question.help;
+        group.appendChild(help);
+      }
+      section.appendChild(group);
+    });
+
+    host.appendChild(section);
+  });
+
+  const submit = document.createElement('button');
+  submit.type = 'submit';
+  submit.className = 'submit-btn';
+  submit.textContent = 'تم الانتهاء';
+  host.appendChild(submit);
+}
+
+function renderServersDropdown(servers) {
+  const dropdown = byId('servers-dropdown-content');
+  const trigger = byId('servers-nav-link');
+  if (!dropdown) return;
+  dropdown.textContent = '';
+  const list = Array.isArray(servers) ? servers : [];
+  if (!list.length) {
+    const empty = document.createElement('div');
+    empty.className = 'dropdown-empty';
+    empty.textContent = 'لا توجد سيرفرات بعد';
+    dropdown.appendChild(empty);
+    if (trigger) trigger.removeAttribute('aria-haspopup');
+    return;
+  }
+  if (trigger) trigger.setAttribute('aria-haspopup', 'true');
+  list.forEach((server) => {
+    const link = document.createElement('a');
+    link.className = 'dropdown-item';
+    link.href = '#servers';
+    link.dataset.section = 'servers';
+    link.textContent = server.name || 'سيرفر';
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      showSection('servers');
+    });
+    dropdown.appendChild(link);
+  });
+}
+
+function applyBanner(url, options) {
+  const home = byId('home');
+  if (!home) return;
+  const o = options || {};
+  const overlay = Number.isFinite(Number(o.overlay)) ? Math.max(0, Math.min(90, Number(o.overlay))) : 58;
+  const position = o.position === 'top' ? 'center top' : o.position === 'bottom' ? 'center bottom' : 'center';
+  const dark = overlay / 100;
+  const safe = assetUrl(url);
+  home.style.backgroundPosition = position;
+  if (!safe) {
+    home.style.backgroundImage = '';
+    return;
+  }
+  home.style.backgroundImage =
+    'linear-gradient(rgba(6, 8, 18, ' + (dark * 0.7).toFixed(3) + '), rgba(6, 8, 18, ' + dark.toFixed(3) + ')), url("' +
+    safe.replace(/"/g, '%22') +
+    '")';
+  home.style.backgroundSize = 'cover';
+  home.style.backgroundRepeat = 'no-repeat';
+}
+
+/* The page image is the section's real backdrop: it spans the whole section
+   behind the content, fading into the page colour at the bottom. */
+function applySectionBackdrop(section, banner, image) {
+  const overlay = Number.isFinite(Number(banner.overlay)) ? Math.max(0, Math.min(90, Number(banner.overlay))) / 100 : 0.45;
+  const position = banner.position === 'top' ? 'center top' : banner.position === 'bottom' ? 'center bottom' : 'center';
+  const top = Math.max(0, overlay * 0.35);
+  const mid = Math.min(1, 0.28 + overlay);
+  section.style.backgroundPosition = position;
+  section.style.backgroundImage =
+    'linear-gradient(rgba(6, 8, 18, ' + top.toFixed(3) + '), rgba(15, 23, 42, ' + mid.toFixed(3) + ') 62%, rgba(15, 23, 42, 1)), url("' +
+    image.replace(/"/g, '%22') +
+    '")';
+  section.style.backgroundSize = 'cover';
+  section.style.backgroundRepeat = 'no-repeat';
+  section.style.backgroundAttachment = 'scroll';
+  section.classList.add('has-page-image');
+}
+
+function clearSectionBackdrop(section) {
+  if (!section || !section.classList.contains('has-page-image')) return;
+  section.classList.remove('has-page-image');
+  ['backgroundImage', 'backgroundSize', 'backgroundRepeat', 'backgroundPosition', 'backgroundAttachment'].forEach((key) => {
+    section.style[key] = '';
+  });
+}
+
+function buildPageBanner(item, site, title, description) {
+  const banner = item && item.banner ? item.banner : {};
+  const image = assetUrl(banner.imageUrl);
+  if (!image) return null;
+  if (banner.showTitle === false) {
+    title = '';
+    description = '';
+  }
+
+  const wrap = document.createElement('div');
+  wrap.className = 'page-banner';
+  wrap.classList.add('height-' + (banner.height || 'medium'));
+  wrap.classList.add('position-' + (banner.position || 'center'));
+  wrap.dataset.banner = item.id || '';
+
+  if (!title && !description) {
+    /* No copy in the banner: the image backdrop needs only the top spacing,
+       so collapse the block instead of reserving an empty stripe. */
+    wrap.classList.add('page-banner-spacer');
+  }
+
+  if (title || description) {
+    const content = document.createElement('div');
+    content.className = 'page-banner-content';
+    if (title) {
+      const heading = document.createElement('h2');
+      heading.className = 'page-banner-title';
+      heading.textContent = title;
+      heading.dataset.typo = 'bannerTitle';
+      applyTypography(heading, site, item.typography && (item.typography.bannerTitle || item.typography.title), 'bannerTitle');
+      content.appendChild(heading);
+    }
+    if (description) {
+      const paragraph = document.createElement('p');
+      paragraph.className = 'page-banner-description';
+      paragraph.textContent = description;
+      paragraph.dataset.typo = 'bannerDescription';
+      applyTypography(paragraph, site, item.typography && item.typography.bannerDescription, 'bannerDescription');
+      content.appendChild(paragraph);
+    }
+    wrap.appendChild(content);
+  }
+
+  return wrap;
+}
+
+function sectionCopy(item, site) {
+  if (item.kind === 'custom') {
+    return { title: item.title || item.label || '', description: item.description || '' };
+  }
+  const ids = { rules: 'rules', store: 'store', servers: 'servers', members: 'founders' };
+  if (ids[item.id]) {
+    const heading = byId(ids[item.id] + '-title');
+    const desc = byId(ids[item.id] + '-description');
+    return {
+      title: heading ? heading.textContent : '',
+      description: desc && !desc.hidden ? desc.textContent : '',
+    };
+  }
+  return item.id === 'jobs'
+    ? { title: 'تقديم وظائف', description: '' }
+    : item.id === 'activation'
+      ? { title: 'التفعيل', description: '' }
+      : { title: '', description: '' };
+}
+
+function attachBanner(section, item, site) {
+  if (!section || !item) return;
+  const copy = sectionCopy(item, site);
+  const banner = buildPageBanner(item, site, copy.title, copy.description);
+  const image = item.banner ? assetUrl(item.banner.imageUrl) : '';
+  if (!image) clearSectionBackdrop(section);
+  if (!banner) return;
+  banner.dataset.showTitle = item.banner && item.banner.showTitle === false ? '0' : '1';
+
+  /* The page image is the section's own backdrop: the banner block only holds
+     the title and fades into the image instead of framing a cropped strip. */
+  const host = section.querySelector(':scope > .container');
+  if (image) applySectionBackdrop(section, item.banner, image);
+  if (image && host) host.classList.add('page-panel');
+
+  section.insertBefore(banner, host || section.firstChild);
+
+  if (item.banner && item.banner.showTitle !== false) {
+    section.querySelectorAll(':scope > .container > .section-title, :scope > .container > .section-desc').forEach((node) => {
+      node.hidden = true;
+    });
+    /* Pages without a .container (jobs) keep their heading inside the card,
+       which would repeat the banner title. */
+    const cardHeading = section.querySelector(':scope > .coming-soon-card > h2');
+    if (cardHeading && copy.title && cardHeading.textContent.trim() === copy.title.trim()) cardHeading.hidden = true;
+    section.classList.add('banner-heading-hidden');
+  } else {
+    const cardHeading = section.querySelector(':scope > .coming-soon-card > h2');
+    if (cardHeading) cardHeading.hidden = false;
+  }
+
+  if (copy.title) {
+    const heading = banner.querySelector('.page-banner-title');
+    if (heading && item.typography && item.typography.title) {
+      applyTypography(heading, site, item.typography.title, 'bannerTitle');
+    }
+  }
+
+
+}
+
+/* ---------- sections & navigation ---------- */
+
+function sectionItems(site) {
+  const items = site && site.sections && Array.isArray(site.sections.items) ? site.sections.items : [];
+  const cleaned = items.filter((item) => item && typeof item.id === 'string' && item.id);
+  if (cleaned.length) return cleaned;
+  return Object.keys(DEFAULT_LABELS).map((id) => ({
+    id,
+    kind: 'builtin',
+    label: DEFAULT_LABELS[id],
+    visible: true,
+  }));
+}
+
+function navLink(item, site) {
+  const link = document.createElement('a');
+  link.href = '#' + item.id;
+  link.dataset.section = item.id;
+  link.className = 'nav-link';
+  link.textContent = item.label || DEFAULT_LABELS[item.id] || 'قسم';
+  link.dataset.typo = 'navLabel';
+  applyTypography(link, site, item.typography && item.typography.nav, 'navLabel');
+  return link;
+}
+
+function buildNavigation(items, site) {
+  const nav = byId('main-nav');
+  if (!nav) return;
+  nav.textContent = '';
+
+  items
+    .filter((item) => item.visible !== false)
+    .forEach((item) => {
+      if (item.id !== 'servers') {
+        nav.appendChild(navLink(item, site));
+        return;
+      }
+
+      const wrap = document.createElement('div');
+      wrap.className = 'dropdown';
+      wrap.id = 'servers-dropdown';
+
+      const trigger = navLink(item, site);
+      trigger.id = 'servers-nav-link';
+      trigger.setAttribute('aria-haspopup', 'true');
+      trigger.setAttribute('aria-expanded', 'false');
+
+      const content = document.createElement('div');
+      content.className = 'dropdown-content';
+      content.id = 'servers-dropdown-content';
+
+      wrap.append(trigger, content);
+      nav.appendChild(wrap);
+    });
+
+  setupDropdown();
+}
+
+function renderBlocks(host, blocks, site) {
+  blocks.forEach((block) => {
+    if (!block || typeof block !== 'object') return;
+
+    if (block.type === 'text') {
+      const paragraph = document.createElement('p');
+      paragraph.className = 'page-text';
+      paragraph.textContent = block.text || '';
+      if (block.text) {
+        paragraph.dataset.typo = 'customText';
+        applyTypography(paragraph, site, block.typography, 'customText');
+        host.appendChild(paragraph);
+      }
+      return;
+    }
+
+    if (block.type === 'list') {
+      const items = Array.isArray(block.items) ? block.items : [];
+      if (!items.length) return;
+      const list = document.createElement('ul');
+      list.className = 'page-list';
+      items.forEach((entry) => {
+        const li = document.createElement('li');
+        li.textContent = entry;
+        list.appendChild(li);
+      });
+      list.dataset.typo = 'customList';
+      applyTypography(list, site, block.typography, 'customList');
+      host.appendChild(list);
+      return;
+    }
+
+    if (block.type === 'cards') {
+      const cards = Array.isArray(block.cards) ? block.cards : [];
+      if (!cards.length) return;
+      const grid = document.createElement('div');
+      grid.className = 'info-grid';
+      cards.forEach((card) => {
+        const article = document.createElement('article');
+        article.className = 'info-card';
+
+        const media = cardMedia(card.imageUrl, card.title || 'بطاقة', card.title);
+        media.className = 'info-media';
+        if (!media.querySelector('img')) media.textContent = '';
+
+        const body = document.createElement('div');
+        body.className = 'info-body';
+
+        const title = document.createElement('h3');
+        title.className = 'info-title';
+        title.textContent = card.title || '';
+        title.dataset.typo = 'customCardTitle';
+        applyTypography(title, site, card.typography, 'customCardTitle');
+
+        body.appendChild(title);
+        if (card.text) {
+          const paragraph = document.createElement('p');
+          paragraph.className = 'info-text';
+          paragraph.textContent = card.text;
+          paragraph.dataset.typo = 'customCardText';
+          applyTypography(paragraph, site, card.textTypography, 'customCardText');
+          body.appendChild(paragraph);
+        }
+
+        article.append(media, body);
+        grid.appendChild(article);
+      });
+      host.appendChild(grid);
+    }
+  });
+}
+
+function buildCustomSection(page, site) {
+  const section = document.createElement('section');
+  section.id = page.id;
+  section.dataset.customSection = '1';
+
+  const container = document.createElement('div');
+  container.className = 'container';
+
+  const titleWrap = document.createElement('div');
+  titleWrap.className = 'section-title';
+  const heading = document.createElement('h2');
+  heading.textContent = page.title || page.label || 'قسم جديد';
+  heading.dataset.typo = 'customTitle';
+  applyTypography(heading, site, page.typography && page.typography.title, 'customTitle');
+  const line = document.createElement('div');
+  line.className = 'title-line';
+  titleWrap.append(heading, line);
+  container.appendChild(titleWrap);
+
+  const description = typeof page.description === 'string' ? page.description.trim() : '';
+  if (description) {
+    const paragraph = document.createElement('p');
+    paragraph.className = 'section-desc';
+    paragraph.textContent = description;
+    paragraph.dataset.typo = 'customDescription';
+    applyTypography(paragraph, site, page.typography && page.typography.description, 'customDescription');
+    container.appendChild(paragraph);
+  }
+
+  const blocksHost = document.createElement('div');
+  blocksHost.className = 'page-blocks';
+  renderBlocks(blocksHost, Array.isArray(page.blocks) ? page.blocks : [], site);
+  if (blocksHost.childNodes.length) container.appendChild(blocksHost);
+
+  section.appendChild(container);
+  return section;
+}
+
+function buildSections(items, site) {
+  const main = byId('main-content');
+  if (!main) return;
+
+  main.querySelectorAll('section[data-custom-section]').forEach((section) => section.remove());
+  main.querySelectorAll('.page-banner').forEach((banner) => banner.remove());
+  /* Every render starts from a clean section: no leftover image backdrop and
+     no leftover hidden headings from a previous pass. Descriptions stay under
+     setDescription's control because they are empty by design sometimes. */
+  main.querySelectorAll('section').forEach((section) => {
+    clearSectionBackdrop(section);
+    section.classList.remove('banner-heading-hidden');
+    section.querySelectorAll(':scope > .container.page-panel').forEach((panel) => panel.classList.remove('page-panel'));
+    section.querySelectorAll(':scope > .container > .section-title').forEach((node) => {
+      node.hidden = false;
+    });
+    const cardHeading = section.querySelector(':scope > .coming-soon-card > h2');
+    if (cardHeading) cardHeading.hidden = false;
+  });
+  items
+    .filter((item) => item.kind === 'custom')
+    .forEach((page) => main.appendChild(buildCustomSection(page, site)));
+
+  const nodes = new Map();
+  main.querySelectorAll(':scope > section').forEach((section) => {
+    if (section.id) nodes.set(section.id, section);
+  });
+  items.forEach((item) => {
+    const node = nodes.get(item.id);
+    if (node) main.appendChild(node);
+  });
+
+  sectionIds = items.map((item) => item.id);
+}
+
+function applyHash() {
+  const hash = location.hash.replace('#', '').trim();
+  showSection(sectionIds.includes(hash) ? hash : 'home', { keepHash: true, noScroll: true });
+}
+
+function renderSite(site) {
+  if (!site || typeof site !== 'object') return;
+  state.site = site;
+
+  const general = site.general || {};
+  const customization = site.customization || {};
+  const texts = customization.texts || {};
+
+  applyTheme(customization);
+
+  const applySectionHeading = (id, item, part) => {
+    const heading = byId(id);
+    if (heading) {
+      heading.dataset.typo = 'sectionTitle';
+      applyTypography(heading, site, item && item.typography && item.typography.title, 'sectionTitle');
+    }
+    const description = byId(id.replace('-title', '-description'));
+    if (description) {
+      description.dataset.typo = 'sectionDescription';
+      applyTypography(description, site, item && item.typography && item.typography.description, 'sectionDescription');
+    }
+  };
+
+  const siteName = general.siteName || 'The Realm Cfw';
+  document.title = siteName;
+  const metaDescription = document.querySelector('meta[name="description"]');
+  if (metaDescription) metaDescription.setAttribute('content', general.description || '');
+
+  text('site-brand', siteName);
+  text('hero-title', siteName);
+  text('hero-description', general.description || '');
+  text('hero-discord-label', texts.heroButton || 'سيرفر الديسكورد');
+  text('footer-site-name', siteName);
+  text('footer-text', texts.footerText || '');
+  text('rules-title', texts.rulesTitle || 'قوانين السيرفر');
+  text('store-title', texts.storeTitle || 'المتجر');
+  text('servers-title', texts.serversTitle || 'السيرفرات');
+  text('founders-title', texts.foundersTitle || 'المؤسسين');
+
+  setDescription('rules-description', texts.rulesDesc);
+  setDescription('store-description', texts.storeDesc);
+  setDescription('servers-description', texts.serversDesc);
+  setDescription('founders-description', texts.foundersDesc);
+
+  ['site-logo', 'hero-logo', 'footer-logo'].forEach((id) => {
+    setImage(byId(id), general.logoUrl || '/logo.svg', siteName);
+  });
+  const heroLogo = byId('hero-logo');
+  if (heroLogo) heroLogo.alt = siteName + ' Logo';
+
+  const items = sectionItems(site);
+  const homeItem = items.find((item) => item.id === 'home');
+  const homeBanner = (homeItem && homeItem.banner) || {};
+  applyBanner(homeBanner.imageUrl || general.bannerUrl || '/bg.svg', {
+    overlay: homeBanner.overlay == null ? 58 : homeBanner.overlay,
+    position: homeBanner.position || 'center',
+  });
+
+
+  buildNavigation(items, site);
+  buildSections(items, site);
+
+  items.forEach((item) => {
+    if (item.id === 'home') {
+      const section = byId('home');
+      if (section) {
+        const banner = section.querySelector('.banner-section');
+        if (banner) {
+          const hidden = homeBanner.showTitle === false;
+          banner.querySelectorAll(':scope > .banner-content > h1, :scope > .banner-content > p').forEach((node) => {
+            node.hidden = hidden;
+          });
+        }
+      }
+      return;
+    }
+    const section = byId(item.id);
+    if (section) attachBanner(section, item, site);
+    if (item.id === 'rules') applySectionHeading('rules-title', item);
+    else if (item.id === 'store') applySectionHeading('store-title', item);
+    else if (item.id === 'servers') applySectionHeading('servers-title', item);
+    else if (item.id === 'members') applySectionHeading('founders-title', item);
+  });
+
+  const heroTitle = byId('hero-title');
+  if (heroTitle) {
+    heroTitle.dataset.typo = 'bannerTitle';
+    applyTypography(heroTitle, site, homeItem && homeItem.typography && homeItem.typography.title, 'bannerTitle');
+  }
+  const heroDescription = byId('hero-description');
+  if (heroDescription) {
+    heroDescription.dataset.typo = 'bannerDescription';
+    applyTypography(heroDescription, site, homeItem && homeItem.typography && homeItem.typography.description, 'bannerDescription');
+  }
+  const heroButton = byId('hero-discord');
+  if (heroButton) {
+    heroButton.dataset.typo = 'button';
+    applyTypography(heroButton, site, homeItem && homeItem.typography && homeItem.typography.button, 'button');
+  }
+  const ruleGroups =
+    Array.isArray(site.rulesGroups) && site.rulesGroups.length
+      ? site.rulesGroups
+      : Array.isArray(site.rules) && site.rules.length
+        ? [{ id: 'legacy', title: texts.rulesTitle || 'قوانين السيرفر', description: '', categories: site.rules }]
+        : site.rulesGroups;
+  /* The rules page states its title once, either in the banner or in the
+     section heading; the first rule group must not repeat it. */
+  const rulesHeading = byId('rules-title');
+  renderRules(ruleGroups, site, {
+    pageTitle: rulesHeading ? rulesHeading.textContent : '',
+  });
+  renderStore(site.store, site);
+  renderServers(site.servers, site);
+  renderFounders(site.founders, site);
+  renderActivation(site.activation, site);
+  buildActivationForm(site.activation && site.activation.form, site);
+  renderServersDropdown(site.servers);
+
+  /* Discord destinations */
+  const discord = safeLink(general.discordUrl);
+  const heroDiscord = byId('hero-discord');
+  setLink(heroDiscord, discord);
+  const footerDiscord = byId('footer-discord');
+  setLink(footerDiscord, discord);
+
+  document.querySelectorAll('[data-job]').forEach((job) => {
+    setLink(job, discord);
+  });
+
+  if (discord) {
+    document.querySelectorAll('[data-job]').forEach((job) => {
+      job.dataset.soon = '';
+      job.removeAttribute('data-soon');
+    });
+  }
+}
+
+/* ---------- login ---------- */
+
+function openLoginModal() {
+  const modal = byId('admin-login-modal');
+  if (!modal) return;
+  modal.hidden = false;
+  document.body.classList.add('modal-open');
+  const input = byId('admin-password');
+  const error = byId('admin-login-error');
+  if (error) error.hidden = true;
+  if (input) {
+    input.value = '';
+    setTimeout(() => input.focus(), 30);
+  }
+}
+
+function closeLoginModal() {
+  const modal = byId('admin-login-modal');
+  if (!modal) return;
+  modal.hidden = true;
+  document.body.classList.remove('modal-open');
+}
+
+async function checkSession() {
+  try {
+    const response = await fetch(withBase('/api/admin/session'), {
+      credentials: 'same-origin',
+      headers: { Accept: 'application/json' },
+    });
+    if (!response.ok) {
+      state.sessionChecked = true;
+      return;
+    }
+    const data = await response.json();
+    state.authenticated = Boolean(data.authenticated);
+  } catch {
+    state.authenticated = false;
+  } finally {
+    state.sessionChecked = true;
+  }
+}
+
+function setupAdminEntry() {
+  const button = byId('admin-entry');
+  if (!button) return;
+  button.addEventListener('click', async () => {
+    if (state.authenticated) {
+      window.location.assign(withBase('/admin'));
+      return;
+    }
+    if (!state.sessionChecked) await checkSession();
+    if (state.authenticated) {
+      window.location.assign(withBase('/admin'));
+      return;
+    }
+    openLoginModal();
+  });
+
+  const form = byId('admin-login-form');
+  if (form) {
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const input = byId('admin-password');
+      const error = byId('admin-login-error');
+      const submit = byId('admin-login-submit');
+      const password = input ? input.value : '';
+      if (!password) {
+        if (error) {
+          error.textContent = 'أدخل كلمة المرور أولاً.';
+          error.hidden = false;
+        }
+        return;
+      }
+
+      if (error) error.hidden = true;
+      if (submit) {
+        submit.disabled = true;
+        submit.textContent = 'جارٍ التحقق…';
+      }
+
+      try {
+        const response = await fetch(withBase('/api/admin/login'), {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF': '1',
+          },
+          body: JSON.stringify({ password }),
+        });
+        const data = await response.json().catch(() => ({}));
+        if (response.ok) {
+          window.location.assign(withBase('/admin'));
+          return;
+        }
+        if (error) {
+          error.textContent = response.status === 429
+            ? 'محاولات كثيرة. انتظر قليلاً ثم حاول مجدداً.'
+            : (data.message || 'كلمة المرور غير صحيحة.');
+          error.hidden = false;
+        }
+        if (input) {
+          input.value = '';
+          input.focus();
+        }
+      } catch {
+        if (error) {
+          error.textContent = 'تعذر الاتصال بالخادم. لوحة التحكم تتطلب تشغيل الخادم.';
+          error.hidden = false;
+        }
+      } finally {
+        if (submit) {
+          submit.disabled = false;
+          submit.textContent = 'دخول';
+        }
+      }
+    });
+  }
+
+  const close = byId('admin-login-close');
+  if (close) close.addEventListener('click', closeLoginModal);
+
+  const modal = byId('admin-login-modal');
+  if (modal) {
+    modal.addEventListener('click', (event) => {
+      if (event.target === modal) closeLoginModal();
+    });
+  }
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && modal && !modal.hidden) closeLoginModal();
+  });
+}
+
+/* ---------- activation form ---------- */
+
+function acceptTerms() {
+  const terms = byId('terms-container');
+  const formContainer = byId('activation-form-container');
+  if (terms) terms.hidden = true;
+  if (formContainer) formContainer.hidden = false;
+  const firstInput = formContainer ? formContainer.querySelector('#activation-form input, #activation-form textarea') : null;
+  if (firstInput) firstInput.focus({ preventScroll: true });
+}
+
+function declineTerms() {
+  showSection('home');
+}
+
+function setSubmitLoading(button, busy) {
+  if (!button) return;
+  button.disabled = busy;
+  button.textContent = busy ? 'جارٍ الإرسال…' : 'تم الانتهاء';
+}
+
+async function submitActivation(event) {
+  if (event) event.preventDefault();
+  const form = byId('activation-form');
+  if (!form) return;
+
+  const inputs = Array.from(form.querySelectorAll('input, textarea'));
+  const button = form.querySelector('button[type="submit"]');
+  let firstInvalid = null;
+
+  inputs.forEach((field) => {
+    const value = String(field.value || '').trim();
+    let valid = true;
+    if (field.required) valid = value.length > 0;
+    if (valid && field.type === 'email' && value) {
+      valid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
+    }
+    field.classList.toggle('invalid', !valid);
+    if (!valid && !firstInvalid) firstInvalid = field;
+  });
+
+ if (firstInvalid) {
+    firstInvalid.focus({ preventScroll: false });
+    showToast('يرجى إكمال جميع الحقول المطلوبة قبل الإرسال.');
+    return;
+  }
+
+  const answers = inputs.map((field) => ({ id: field.dataset.questionId || field.name, value: field.value }));
+  setSubmitLoading(button, true);
+
+  try {
+    const response = await fetch(withBase('/api/activation'), {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF': '1', Accept: 'application/json' },
+      body: JSON.stringify({ answers }),
+    });
+    let data = null;
+    try {
+      data = await response.json();
+    } catch {
+      data = null;
+    }
+
+    if (!response.ok) {
+      showToast((data && data.message) || 'تعذر إرسال الطلب. حاول لاحقاً.');
+      if (data && Array.isArray(data.fields) && data.fields.length) {
+        inputs.forEach((field) => {
+          const label = field.previousElementSibling;
+          if (label && data.fields.includes(label.textContent.replace(/\s*\*$/, ''))) field.classList.add('invalid');
+        });
+      }
+      return;
+    }
+
+    form.reset();
+    const formContainer = byId('activation-form-container');
+    const terms = byId('terms-container');
+    if (formContainer) formContainer.hidden = true;
+    if (terms) terms.hidden = false;
+    showSection('home');
+    showToast('تم إرسال طلب التفعيل، سيتم مراجعته من الإدارة وسيصلك بريد بالنتيجة.');
+  } catch {
+    showToast('تعذر الاتصال بالخادم. تأكد من اتصالك ثم أعد المحاولة.');
+  } finally {
+    setSubmitLoading(button, false);
+  }
+}
+
+/* ---------- wiring ---------- */
+
+function setupDropdown() {
+  const dropdown = byId('servers-dropdown');
+  const trigger = byId('servers-nav-link');
+  if (!dropdown || !trigger) return;
+
+  trigger.addEventListener('focus', () => {
+    dropdown.classList.add('open');
+    trigger.setAttribute('aria-expanded', 'true');
+  });
+
+  dropdown.addEventListener('mouseenter', () => {
+    dropdown.classList.add('open');
+    trigger.setAttribute('aria-expanded', 'true');
+  });
+
+  dropdown.addEventListener('mouseleave', () => {
+    dropdown.classList.remove('open');
+    trigger.setAttribute('aria-expanded', 'false');
+  });
+
+  if (dropdownDocumentBound) return;
+  dropdownDocumentBound = true;
+
+  document.addEventListener('click', (event) => {
+    if (event.target.closest('#servers-dropdown')) return;
+    document.querySelectorAll('#servers-dropdown.open').forEach((node) => {
+      node.classList.remove('open');
+      const nodeTrigger = node.querySelector('#servers-nav-link');
+      if (nodeTrigger) nodeTrigger.setAttribute('aria-expanded', 'false');
+    });
+  });
+}
+
+function setupNavigation() {
+  const nav = byId('main-nav');
+  if (nav) {
+    nav.addEventListener('click', (event) => {
+      const link = event.target.closest('[data-section]');
+      if (!link || !nav.contains(link) || link.closest('.dropdown-content')) return;
+      event.preventDefault();
+      showSection(link.dataset.section);
+    });
+  }
+
+  const mobileBtn = document.querySelector('.mobile-menu-btn');
+  if (mobileBtn) mobileBtn.addEventListener('click', toggleMobileMenu);
+
+  const agree = byId('agree-option');
+  if (agree) agree.addEventListener('click', acceptTerms);
+  const disagree = byId('disagree-option');
+  if (disagree) disagree.addEventListener('click', declineTerms);
+  const form = byId('activation-form');
+  if (form) form.addEventListener('submit', submitActivation);
+
+  document.querySelectorAll('[data-soon]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      showToast((link.dataset.soon || 'هذا الرابط') + ' — سيُضاف الرابط قريباً.');
+    });
+  });
+
+  document.querySelectorAll('[data-job]').forEach((job) => {
+    job.addEventListener('click', (event) => {
+      if (!safeLink(job.getAttribute('href'))) {
+        event.preventDefault();
+        showToast('لم يُضف رابط Discord في إعدادات الموقع بعد.');
+      }
+    });
+  });
+
+  window.addEventListener('popstate', applyHash);
+  window.addEventListener('hashchange', applyHash);
+}
+
+async function loadSite() {
+  const dataEl = byId('site-data');
+  if (dataEl) {
+    try {
+      const raw = dataEl.content ? dataEl.content.textContent : dataEl.textContent;
+      const parsed = JSON.parse(raw || 'null');
+      const content = parsed && parsed.content ? parsed.content : parsed;
+      if (content && content.general) {
+        renderSite(content);
+        return;
+      }
+    } catch {
+      /* fall through to network */
+    }
+  }
+
+  try {
+    const response = await fetch(withBase('/api/site'), {
+      credentials: 'same-origin',
+      headers: { Accept: 'application/json' },
+    });
+    if (!response.ok) throw new Error('bad status');
+    const data = await response.json();
+    renderSite(data.content || data);
+  } catch {
+    showToast('تعذر تحميل بيانات الموقع. تأكد من تشغيل الخادم.');
+  }
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+  setupNavigation();
+  setupAdminEntry();
+  await loadSite();
+  applyHash();
+  checkSession();
+});</script>
+</body>
+</html>

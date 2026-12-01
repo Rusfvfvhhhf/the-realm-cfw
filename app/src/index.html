@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="base-path" content="__BASE_PATH__">
+    <meta name="description" content="سيرفر لايف سيتي هو مجتمع متكامل يهدف لتقديم تجربة حياة واقعية فريدة من نوعها.">
+    <meta name="theme-color" content="#0f172a">
+    <title>The Realm Cfw - لايف سيتي</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="fonts/cairo-variable-arabic.woff2" as="font" type="font/woff2" crossorigin>
+    <style>/*__STYLES__*/</style>
+</head>
+<body>
+    <a class="skip-link" href="#main-content">تجاوز إلى المحتوى</a>
+
+    <div class="glass-bg" aria-hidden="true">
+        <span class="blob blob-1"></span>
+        <span class="blob blob-2"></span>
+    </div>
+
+    <header>
+        <a class="logo-area" href="#home" data-section="home" aria-label="الرئيسية">
+            <img src="logo.svg" alt="The Realm Cfw" class="header-logo" id="site-logo">
+            <span class="brand-name" id="site-brand">The Realm Cfw</span>
+        </a>
+
+        <nav id="main-nav" aria-label="التنقل الرئيسي">
+            <a href="#home" data-section="home" class="nav-link active">الرئيسية</a>
+            <a href="#rules" data-section="rules" class="nav-link">القوانين</a>
+            <a href="#store" data-section="store" class="nav-link">المتجر</a>
+            <a href="#jobs" data-section="jobs" class="nav-link">تقديم وظائف</a>
+            <div class="dropdown" id="servers-dropdown">
+                <a href="#servers" data-section="servers" class="nav-link" id="servers-nav-link" aria-haspopup="true" aria-expanded="false">السيرفرات</a>
+                <div class="dropdown-content" id="servers-dropdown-content"></div>
+            </div>
+            <a href="#members" data-section="members" class="nav-link">المؤسسين</a>
+            <a href="#activation" data-section="activation" class="nav-link">التفعيل</a>
+        </nav>
+
+        <div class="header-actions">
+            <button type="button" class="admin-entry" id="admin-entry" aria-haspopup="dialog">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M12 2.75a4.25 4.25 0 0 0-4.25 4.25V9H7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-.75V7A4.25 4.25 0 0 0 12 2.75Zm2.25 6.25h-4.5V7a2.25 2.25 0 1 1 4.5 0v2Z"/>
+                </svg>
+                <span class="admin-entry-label">لوحة التحكم</span>
+            </button>
+            <button class="mobile-menu-btn" type="button" aria-label="فتح القائمة" aria-expanded="false" aria-controls="main-nav">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <section id="home" class="active">
+            <div class="banner-section">
+                <img src="logo.svg" class="hero-logo" alt="The Realm Cfw Logo" id="hero-logo">
+                <div class="banner-content">
+                    <h1 id="hero-title">The Realm Cfw</h1>
+                    <p id="hero-description">سيرفر لايف سيتي هو مجتمع متكامل يهدف لتقديم تجربة حياة واقعية فريدة من نوعها، نركز على الاحترافية والعدالة وبناء مجتمع مترابط وممتع لجميع اللاعبين.</p>
+                    <div class="hero-actions">
+                        <a href="#" class="dsc-btn" id="hero-discord">
+                            <img src="discord.svg" class="dsc-icon" alt="" aria-hidden="true">
+                            <span id="hero-discord-label">سيرفر الديسكورد</span>
+                        </a>
+                        <a href="#" class="dsc-btn x-btn" data-soon="حسابنا في X">
+                            <img src="x.svg" class="dsc-icon" alt="" aria-hidden="true">
+                            حسابنا في X
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="rules">
+            <div class="container">
+                <div class="section-title">
+                    <h2 id="rules-title">قوانين السيرفر</h2>
+                    <div class="title-line"></div>
+                </div>
+                <p class="section-desc" id="rules-description" hidden></p>
+                <div class="rules-list" id="rules-list"></div>
+            </div>
+        </section>
+
+        <section id="store">
+            <div class="container">
+                <div class="section-title">
+                    <h2 id="store-title">المتجر</h2>
+                    <div class="title-line"></div>
+                </div>
+                <p class="section-desc" id="store-description"></p>
+                <div class="store-grid" id="store-grid"></div>
+            </div>
+        </section>
+
+        <section id="jobs">
+            <div class="coming-soon-card">
+                <h2>تقديم وظائف</h2>
+                <div class="job-btns">
+                    <a class="job-btn" href="#" data-job>تقديم الشرطة</a>
+                    <a class="job-btn" href="#" data-job>تقديم الصحة</a>
+                    <a class="job-btn" href="#" data-job>تقديم وزارة العدل</a>
+                </div>
+                <div class="job-status">التقديمات مغلقة حالياً</div>
+            </div>
+        </section>
+
+        <section id="servers">
+            <div class="container">
+                <div class="section-title">
+                    <h2 id="servers-title">السيرفرات</h2>
+                    <div class="title-line"></div>
+                </div>
+                <p class="section-desc" id="servers-description"></p>
+                <div class="servers-grid" id="servers-grid"></div>
+            </div>
+        </section>
+
+        <section id="members">
+            <div class="container">
+                <div class="section-title">
+                    <img src="icons/users.svg" class="section-icon-img" alt="" aria-hidden="true">
+                    <h2 id="founders-title">المؤسسين</h2>
+                    <div class="title-line"></div>
+                </div>
+                <p class="section-desc" id="founders-description" hidden></p>
+                <div class="members-grid" id="founders-grid"></div>
+            </div>
+        </section>
+
+        <section id="activation">
+            <div class="container">
+                <div class="section-title">
+                    <h2>التفعيل</h2>
+                    <div class="title-line"></div>
+                </div>
+
+                <div id="terms-container" class="activation-card">
+                    <div class="terms-content">
+                        <h3>الشروط العامة</h3>
+                        <ul class="terms-list">
+                            <li>العمر المسموح لدخول المدينة: 13 سنة فما فوق.</li>
+                            <li>شخصيتان فقط لكل لاعب، والدخول من جهازك الشخصي.</li>
+                            <li>اسم الشخصية بالعربية دون رموز أو تشكيل أو أسماء مشاهير.</li>
+                            <li>الشخصيات الإضافية تُشترى من المتجر فقط.</li>
+                            <li>أي مخالفة للشروط تُراجع من الإدارة قبل القبول.</li>
+                        </ul>
+                    </div>
+                    <div class="activation-buttons">
+                        <button type="button" class="activation-option" id="agree-option">
+                            <span class="option-image-wrapper">
+                                <img src="icons/agree.svg" class="option-image" alt="Agree">
+                            </span>
+                            <span class="option-label">الموافقة على الشروط</span>
+                        </button>
+                        <button type="button" class="activation-option" id="disagree-option">
+                            <span class="option-image-wrapper">
+                                <img src="icons/disagree.svg" class="option-image" alt="Disagree">
+                            </span>
+                            <span class="option-label">غير موافق على الشروط</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="activation-form-container" class="activation-card" hidden>
+                    <h3 id="activation-form-title">طلب التفعيل</h3>
+                    <p class="form-note" id="activation-form-note" hidden></p>
+                    <form id="activation-form" novalidate></form>
+                </div>
+
+                <div class="activation-links" id="activation-links" hidden>
+                    <h3>روابط التفعيل</h3>
+                    <div class="activation-links-grid" id="activation-links-grid"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <img src="logo.svg" alt="" class="footer-logo" id="footer-logo">
+                <span id="footer-site-name">The Realm Cfw</span>
+            </div>
+            <p id="footer-text">جميع الحقوق محفوظة لمجتمع The Realm Cfw.</p>
+            <a href="#" class="footer-discord" id="footer-discord">
+                <img src="discord.svg" alt="" aria-hidden="true">
+                <span>ديسكورد</span>
+            </a>
+        </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <div class="modal-backdrop" id="admin-login-modal" hidden>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="admin-login-title">
+            <button type="button" class="modal-close" id="admin-login-close" aria-label="إغلاق">×</button>
+            <div class="modal-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false"><path d="M12 2.75a4.25 4.25 0 0 0-4.25 4.25V9H7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-.75V7A4.25 4.25 0 0 0 12 2.75Zm2.25 6.25h-4.5V7a2.25 2.25 0 1 1 4.5 0v2Z"/></svg>
+            </div>
+            <h2 id="admin-login-title">الدخول إلى لوحة التحكم</h2>
+            <p class="modal-subtitle">أدخل كلمة مرور الإدارة للمتابعة.</p>
+            <form id="admin-login-form">
+                <div class="form-group">
+                    <label for="admin-password">كلمة المرور</label>
+                    <input id="admin-password" type="password" autocomplete="current-password" required>
+                </div>
+                <p class="form-error" id="admin-login-error" role="alert" hidden></p>
+                <button type="submit" class="submit-btn" id="admin-login-submit">دخول</button>
+                <p class="modal-note">الجلسة محمية وتنتهي تلقائياً بعد 12 ساعة.</p>
+            </form>
+        </div>
+    </div>
+
+    <!--__SITE_DATA__-->
+
+    <script>//__SCRIPT__</script>
+</body>
+</html>

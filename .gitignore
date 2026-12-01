@@ -1,0 +1,28 @@
+# Runtime data: admin database, uploaded images, local snapshots
+app/data/
+app/dist/uploads/
+
+# Session archives and heavyweight evidence (not part of the site)
+/checks/
+/investigation.cany/
+/capture/
+
+# Local tool scratch and harness state
+/.opencode/
+/inbox/
+/craft.json
+/craft.json.bak-*
+/feed.json
+/usage.json
+/build-activity.log
+/excalidraw.log
+
+# Local backup archives
+backups/
+realm-backups/
+
+# Dependencies and transient tooling
+node_modules/
+.opencode/node_modules/
+*.tmp
+*.log.tmp

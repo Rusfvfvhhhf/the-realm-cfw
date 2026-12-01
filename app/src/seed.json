@@ -1,0 +1,414 @@
+{
+  "general": {
+    "siteName": "The Realm Cfw",
+    "description": "سيرفر لايف سيتي هو مجتمع متكامل يهدف لتقديم تجربة حياة واقعية فريدة من نوعها، نركز على الاحترافية والعدالة وبناء مجتمع مترابط وممتع لجميع اللاعبين.",
+    "discordUrl": "",
+    "logoUrl": "/logo.svg",
+    "bannerUrl": "/bg.svg"
+  },
+  "sections": {
+    "items": [
+      {
+        "id": "home",
+        "kind": "builtin",
+        "label": "الرئيسية",
+        "visible": true,
+        "banner": {
+          "imageUrl": "/bg.svg",
+          "height": "tall",
+          "overlay": 58,
+          "position": "center",
+          "showTitle": true
+        }
+      },
+      {
+        "id": "rules",
+        "kind": "builtin",
+        "label": "القوانين",
+        "visible": true,
+        "banner": {
+          "imageUrl": "",
+          "height": "medium",
+          "overlay": 45,
+          "position": "center",
+          "showTitle": true
+        }
+      },
+      {
+        "id": "store",
+        "kind": "builtin",
+        "label": "المتجر",
+        "visible": true,
+        "banner": {
+          "imageUrl": "",
+          "height": "medium",
+          "overlay": 45,
+          "position": "center",
+          "showTitle": true
+        }
+      },
+      {
+        "id": "jobs",
+        "kind": "builtin",
+        "label": "تقديم وظائف",
+        "visible": true,
+        "banner": {
+          "imageUrl": "",
+          "height": "medium",
+          "overlay": 45,
+          "position": "center",
+          "showTitle": true
+        }
+      },
+      {
+        "id": "servers",
+        "kind": "builtin",
+        "label": "السيرفرات",
+        "visible": true,
+        "banner": {
+          "imageUrl": "",
+          "height": "medium",
+          "overlay": 45,
+          "position": "center",
+          "showTitle": true
+        }
+      },
+      {
+        "id": "members",
+        "kind": "builtin",
+        "label": "المؤسسين",
+        "visible": true,
+        "banner": {
+          "imageUrl": "",
+          "height": "medium",
+          "overlay": 45,
+          "position": "center",
+          "showTitle": true
+        }
+      },
+      {
+        "id": "activation",
+        "kind": "builtin",
+        "label": "التفعيل",
+        "visible": true,
+        "banner": {
+          "imageUrl": "",
+          "height": "medium",
+          "overlay": 45,
+          "position": "center",
+          "showTitle": true
+        }
+      }
+    ]
+  },
+  "rulesGroups": [
+    {
+      "id": "group-main",
+      "title": "قوانين السيرفر",
+      "description": "",
+      "categories": [
+        {
+          "id": "rule-nlr",
+          "title": "قوانين الحياة الجديدة - NLR",
+          "laws": [
+            {
+              "id": "law-nlr-1",
+              "text": "عند سقوط شخصيتك فاقدة للوعي لا تملك القدرة على الكلام أو الحركة أو استخدام أي معلومات. إذا أنقذك مسعف تستعيد الأحداث، أما الإبرة في عيادة خاصة فتمسح ذاكرتك من كل ما وقع، بما فيه العداوات."
+            }
+          ]
+        },
+        {
+          "id": "rule-powergaming",
+          "title": "الباور جيمنج - PowerGaming",
+          "laws": [
+            {
+              "id": "law-powergaming-1",
+              "text": "استخدام وسائل غير موجودة في العالم للحصول على ميزة، أو التصرف بما يخرج عن المنطق والواقعية. كل موقف يمنح شخصيتك قدرة لا تملكها يُحسب باور جيمنج."
+            }
+          ]
+        },
+        {
+          "id": "rule-nvl",
+          "title": "الخوف على الحياة - NVL",
+          "laws": [
+            {
+              "id": "law-nvl-1",
+              "text": "الخوف على حياتك أساس كل موقف خطير. عندما تهددك أداة أو سلاح يجب أن تتصرف كشخص يخاف على نفسه، لا كشخص واثق بأنه لا يُهزم."
+            }
+          ]
+        },
+        {
+          "id": "rule-metagaming",
+          "title": "الميتا جيمنج Metagaming",
+          "laws": [
+            {
+              "id": "law-metagaming-1",
+              "text": "أي معلومة تصل إليك من خارج المدينة — بث، ديسكورد، مقطع فيديو — لا يعرفها شخصيتك. استخدامها في اللعب مخالفة مباشرة."
+            }
+          ]
+        },
+        {
+          "id": "rule-rdm",
+          "title": "القتل العشوائي - RDM",
+          "laws": [
+            {
+              "id": "law-rdm-1",
+              "text": "قتل شخص دون سبب أو تهديد أو عداوة قائمة ممنوع تماماً، ويسقط حقك في اللعب داخل المدينة إلى أن تنظر الإدارة في الواقعة."
+            }
+          ]
+        },
+        {
+          "id": "rule-life",
+          "title": "قانون تقدير الحياة - The Realm Cfw",
+          "laws": [
+            {
+              "id": "law-life-1",
+              "text": "احفظ حياتك وحياة الآخرين، ولا تتهور. لا تقاوم من يحمل سلاحاً وأنت أعزل، وحاور قبل أن تضع حياة أحد على المحك. حق الدفاع عن النفس يبقى مشروعاً عند الضرورة القصوى."
+            }
+          ]
+        },
+        {
+          "id": "rule-general-terms",
+          "title": "القوانين العامة والشروط: شروط عامة",
+          "laws": [
+            {
+              "id": "law-gt-1",
+              "text": "العمر المسموح 13 سنة فما فوق."
+            },
+            {
+              "id": "law-gt-2",
+              "text": "الاسم بالعربية فقط، دون رموز أو تشكيل أو أسماء مشاهير."
+            },
+            {
+              "id": "law-gt-3",
+              "text": "شخصيتان كحد أقصى، والدخول من جهازك الشخصي."
+            },
+            {
+              "id": "law-gt-4",
+              "text": "الشخصيات الإضافية تُشترى من المتجر فقط."
+            }
+          ]
+        },
+        {
+          "id": "rule-general-play",
+          "title": "القوانين العامة والشروط: اللعب والبث",
+          "laws": [
+            {
+              "id": "law-gp-1",
+              "text": "ممنوع ستريم سنايب أو متابعة بث أثناء اللعب."
+            },
+            {
+              "id": "law-gp-2",
+              "text": "التواصل الخارجي مع لاعبين أثناء اللعب ممنوع."
+            },
+            {
+              "id": "law-gp-3",
+              "text": "ممنوع الاعتداء على البوتات، فهي مواطنون."
+            },
+            {
+              "id": "law-gp-4",
+              "text": "لا تعويض عن خسارة الأموال أو الأغراض بسبب التحلل أو المستشفى."
+            }
+          ]
+        },
+        {
+          "id": "rule-general-behavior",
+          "title": "القوانين العامة والشروط: السلوك",
+          "laws": [
+            {
+              "id": "law-gb-1",
+              "text": "القذف والشتم والطائفية والسياسة والدين ممنوع (باند نهائي)."
+            },
+            {
+              "id": "law-gb-2",
+              "text": "مشاركة حساباتك أو معلوماتك الشخصية مخالفة نهائية."
+            },
+            {
+              "id": "law-gb-3",
+              "text": "ممنوع استغلال خدمات الجوال للخطف أو القتل."
+            },
+            {
+              "id": "law-gb-4",
+              "text": "التحويلات الكبيرة تتطلب معرفة رول بلاي لا تقل عن أسبوع."
+            }
+          ]
+        },
+        {
+          "id": "rule-driving",
+          "title": "قوانين القيادة",
+          "laws": [
+            {
+              "id": "law-dr-1",
+              "text": "القيادة واقعية دائماً:"
+            },
+            {
+              "id": "law-dr-2",
+              "text": "لا سرعة مفرطة بدون سبب."
+            },
+            {
+              "id": "law-dr-3",
+              "text": "لا قطع إشارات عشوائي."
+            },
+            {
+              "id": "law-dr-4",
+              "text": "لا تهور على الأرصفة أو الجسور."
+            },
+            {
+              "id": "law-dr-5",
+              "text": "ممنوع رفع الدباب والنط من العوائق."
+            },
+            {
+              "id": "law-dr-6",
+              "text": "المخالفة = تحذير باور جيمنج أو باند."
+            }
+          ]
+        },
+        {
+          "id": "rule-warns",
+          "title": "نظام الوورنات (التحذيرات)",
+          "laws": [
+            {
+              "id": "law-wa-1",
+              "text": "الوورنات ليست العقوبة الوحيدة، فبعض المخالفات مستثناة منها:"
+            },
+            {
+              "id": "law-wa-2",
+              "text": "1 وورن — بدون إجراء."
+            },
+            {
+              "id": "law-wa-3",
+              "text": "2 وورن — باند 12 ساعة."
+            },
+            {
+              "id": "law-wa-4",
+              "text": "3 وورن — بدون إجراء."
+            },
+            {
+              "id": "law-wa-5",
+              "text": "4 وورن — باند 24 ساعة."
+            },
+            {
+              "id": "law-wa-6",
+              "text": "6 وورن — باند 3 أيام."
+            },
+            {
+              "id": "law-wa-7",
+              "text": "8 وورن — باند 7 أيام."
+            },
+            {
+              "id": "law-wa-8",
+              "text": "10 وورن — باند 10 أيام."
+            },
+            {
+              "id": "law-wa-9",
+              "text": "12 وورن — باند أسبوعين."
+            },
+            {
+              "id": "law-wa-10",
+              "text": "14 وورن — باند 3 أسابيع."
+            },
+            {
+              "id": "law-wa-11",
+              "text": "15 وورن — باند 3 أشهر أو نهائي."
+            }
+          ]
+        },
+        {
+          "id": "rule-police-stop",
+          "title": "قوانين الشرطة: إيقاف الخدمات والمداهمات",
+          "laws": [
+            {
+              "id": "law-ps-1",
+              "text": "إيقاف الخدمات والمداهمة بأمر من المحكمة فقط."
+            },
+            {
+              "id": "law-ps-2",
+              "text": "مسؤول الحالة يتحمل مسؤولية أفراده في أي مخالفة."
+            },
+            {
+              "id": "law-ps-3",
+              "text": "لا يُخرج العسكري سلاحه قبل أن يُخرج المجرم سلاحه."
+            },
+            {
+              "id": "law-ps-4",
+              "text": "استخدام نفس فئة السلاح المستخدم، إلا بأمر قيادة."
+            },
+            {
+              "id": "law-ps-5",
+              "text": "التمييز في التعامل يحوّل الواقعة إلى مراجعة رقابية."
+            }
+          ]
+        },
+        {
+          "id": "rule-police-conduct",
+          "title": "قوانين الشرطة: سلوك رجل الأمن",
+          "laws": [
+            {
+              "id": "law-pc-1",
+              "text": "التهذيب واللباقة مع المواطنين والزملاء، وضبط الأعصاب مهما بلغ الضغط."
+            },
+            {
+              "id": "law-pc-2",
+              "text": "لا فساد ولا تمرد: كل عمل مخالف يُبلّغ عنه وتُتخذ بحقه إجراءات تأديبية قد تصل إلى إنهاء الخدمة."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "store": [],
+  "servers": [],
+  "founders": [
+    {
+      "id": "founder-naif",
+      "name": "ابو نايف",
+      "role": "الاونر شيب و مبرمج الماب",
+      "discordUsername": "",
+      "avatarUrl": "/avatar.svg"
+    },
+    {
+      "id": "founder-khaled",
+      "name": "خالد الهاجري",
+      "role": "اونر و مسؤول عن سيرفر و مشرف الادارة و الرقابة",
+      "discordUsername": "",
+      "avatarUrl": "/avatar.svg"
+    },
+    {
+      "id": "founder-ahmed",
+      "name": "احمد",
+      "role": "فاوندر نائب الهاجري في مسؤولية السيرفر و مسؤول الادارة",
+      "discordUsername": "",
+      "avatarUrl": "/avatar.svg"
+    }
+  ],
+  "activation": {
+    "defaultUrl": "",
+    "buttons": []
+  },
+  "customization": {
+    "colors": {
+      "primary": "#c1121f",
+      "accent": "#f2b705",
+      "background": "#0f172a",
+      "card": "#1e0f26",
+      "text": "#f8fafc",
+      "border": "#c1121f"
+    },
+    "fontSize": "medium",
+    "texts": {
+      "heroButton": "سيرفر الديسكورد",
+      "rulesTitle": "قوانين السيرفر",
+      "rulesDesc": "",
+      "storeTitle": "المتجر",
+      "storeDesc": "منتجات حصرية لمجتمع The Realm Cfw.",
+      "serversTitle": "السيرفرات",
+      "serversDesc": "اختر السيرفر المناسب وانضم إلى المدينة.",
+      "foundersTitle": "المؤسسين",
+      "foundersDesc": "",
+      "footerText": "جميع الحقوق محفوظة لمجتمع The Realm Cfw."
+    },
+    "typography": {
+      "globals": {}
+    }
+  }
+}
