@@ -1850,6 +1850,13 @@ body.modal-open { overflow: hidden; }
 
     .dropdown { width: 100%; }
 
+    /* The servers entry is a trigger, so it must fill the row like every
+       other link instead of shrinking to an inline box. */
+    .dropdown .nav-link {
+        display: block;
+        width: 100%;
+    }
+
     .dropdown-content {
         position: static;
         width: 100%;
