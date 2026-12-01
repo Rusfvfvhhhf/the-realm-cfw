@@ -29,3 +29,6 @@ node_modules/
 
 # Playwright MCP scratch
 /.playwright-mcp/
+
+# Local server console capture
+/app/*.tmp.log
