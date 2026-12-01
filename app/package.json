@@ -12,7 +12,8 @@
     "test:security": "node --test test/security.test.mjs",
     "security:check": "node scripts/security-check.mjs",
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
-    "reset-password": "node scripts/reset-password.mjs"
+    "reset-password": "node scripts/reset-password.mjs",
+    "publish:pages": "node build.mjs && node scripts/publish-pages.mjs"
   },
   "engines": {
     "node": ">=22.13"
