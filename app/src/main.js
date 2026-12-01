@@ -218,6 +218,7 @@ function closeMobileMenu() {
   nav.classList.remove('mobile-active');
   btn.classList.remove('active');
   btn.setAttribute('aria-expanded', 'false');
+  document.body.classList.remove('menu-open');
 }
 
 function setActiveSection(id) {
@@ -250,6 +251,7 @@ function toggleMobileMenu() {
   nav.classList.toggle('mobile-active', open);
   btn.classList.toggle('active', open);
   btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  document.body.classList.toggle('menu-open', open);
 }
 
 /* ---------- toast ---------- */
@@ -1165,12 +1167,37 @@ function renderSite(site) {
   const metaDescription = document.querySelector('meta[name="description"]');
   if (metaDescription) metaDescription.setAttribute('content', general.description || '');
 
+  /* Share cards (WhatsApp, Discord, Telegram) read the Open Graph tags, so
+     they must follow the edited site name and description too. */
+  const socialTitle = general.siteName || 'The Realm Cfw';
+  const socialDescription = (general.description || '').slice(0, 200);
+  const footerYear = byId('footer-year');
+  if (footerYear) footerYear.textContent = String(new Date().getFullYear());
+  const copyName = byId('footer-copy-name');
+  if (copyName) copyName.textContent = socialTitle;
+
+  const setMeta = (key, value) => {
+    const node = document.querySelector(key.startsWith('og:') ? 'meta[property="' + key + '"]' : 'meta[name="' + key + '"]');
+    if (node && value) node.setAttribute('content', value);
+  };
+  setMeta('og:site_name', socialTitle);
+  setMeta('og:title', socialTitle);
+  setMeta('twitter:title', socialTitle);
+  if (socialDescription) {
+    setMeta('og:description', socialDescription);
+    setMeta('twitter:description', socialDescription);
+  }
+
   text('site-brand', siteName);
   text('hero-title', siteName);
   text('hero-description', general.description || '');
   text('hero-discord-label', texts.heroButton || 'سيرفر الديسكورد');
   text('footer-site-name', siteName);
-  text('footer-text', texts.footerText || '');
+  /* Keep the brand capitalised consistently: content edited before the rename
+     still carries "The Realm cfw" with a lowercase tail. */
+  const footerCopy = (texts.footerText || 'جميع الحقوق محفوظة لمجتمع ' + siteName + '.')
+    .replace(/The Realm cfw/i, 'The Realm Cfw');
+  text('footer-text', footerCopy);
   text('rules-title', texts.rulesTitle || 'قوانين السيرفر');
   text('store-title', texts.storeTitle || 'المتجر');
   text('servers-title', texts.serversTitle || 'السيرفرات');
