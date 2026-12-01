@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { MIN_DECISION_SECRET_LENGTH, normalizePublicUrl } from './config.mjs';
 
 const TTL_MS = 14 * 24 * 60 * 60 * 1000;
 
@@ -15,6 +16,10 @@ export function decisionSecret(secretValue) {
   return secretValue ? String(secretValue) : '';
 }
 
+export function isStrongDecisionSecret(secretValue) {
+  return String(secretValue || '').length >= MIN_DECISION_SECRET_LENGTH;
+}
+
 /**
  * A decision link carries only the application id, the intended decision and
  * an expiry; the HMAC makes the pair unforgeable and the short payload keeps
@@ -22,7 +27,7 @@ export function decisionSecret(secretValue) {
  */
 export function signDecision(secretValue, { applicationId, decision, now = Date.now() }) {
   const passphrase = decisionSecret(secretValue);
-  if (!passphrase) return '';
+  if (!isStrongDecisionSecret(passphrase)) return '';
   const payload = base64url(JSON.stringify({ id: applicationId, d: decision, e: now + TTL_MS }));
   const mac = crypto.createHmac('sha256', passphrase).update(payload).digest('base64url');
   return payload + '.' + mac;
@@ -30,7 +35,7 @@ export function signDecision(secretValue, { applicationId, decision, now = Date.
 
 export function readDecision(secretValue, token) {
   const passphrase = decisionSecret(secretValue);
-  if (!passphrase) return { ok: false, error: 'secret' };
+  if (!isStrongDecisionSecret(passphrase)) return { ok: false, error: 'secret' };
   const text = String(token || '');
   const dot = text.lastIndexOf('.');
   if (dot <= 0) return { ok: false, error: 'format' };
@@ -94,11 +99,11 @@ export function verifyDecisionCsrf(req, submitted, secretValue) {
   return crypto.timingSafeEqual(Buffer.from(String(submitted)), Buffer.from(expected.token));
 }
 
-/** Determines the public base URL used in Discord buttons. */
-export function publicBaseUrl(configured, request) {
-  if (configured) return String(configured).replace(/\/+$/, '');
-  const headers = request.headers || {};
-  const host = headers['x-forwarded-host'] || headers.host || '';
-  const proto = headers['x-forwarded-proto'] || 'http';
-  return host ? proto + '://' + String(host).split(',')[0].trim() : '';
+/** The public origin is configuration only; request headers are never trusted. */
+export function publicBaseUrl(configured) {
+  try {
+    return normalizePublicUrl(configured);
+  } catch {
+    return '';
+  }
 }

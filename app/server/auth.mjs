@@ -7,7 +7,13 @@ const SCRYPT_N = 16384;
 const SCRYPT_R = 8;
 const SCRYPT_P = 1;
 const MAX_PASSWORD_LENGTH = 128;
-const MIN_PASSWORD_LENGTH = 8;
+/* The published default password is gone; the floor is about avoiding trivial
+   choices on an owner-chosen secret, so 10 is enough for a local install. */
+const MIN_PASSWORD_LENGTH = 10;
+const MIN_SCRYPT_N = 16384;
+const MAX_SCRYPT_N = 131072;
+const MAX_SCRYPT_R = 8;
+const MAX_SCRYPT_P = 2;
 
 export { MIN_PASSWORD_LENGTH, MAX_PASSWORD_LENGTH };
 
@@ -37,23 +43,40 @@ export async function hashPassword(password) {
 }
 
 export async function verifyPassword(password, stored) {
-  if (typeof password !== 'string' || typeof stored !== 'string') return false;
+  if (typeof password !== 'string' || typeof stored !== 'string' || stored.length > 512) return false;
+  if (password.length > MAX_PASSWORD_LENGTH) return false;
   const parts = stored.split('$');
   if (parts.length !== 6 || parts[0] !== 'scrypt') return false;
   const n = Number(parts[1]);
   const r = Number(parts[2]);
   const p = Number(parts[3]);
-  if (!Number.isFinite(n) || !Number.isFinite(r) || !Number.isFinite(p)) return false;
+  if (
+    !Number.isInteger(n) ||
+    !Number.isInteger(r) ||
+    !Number.isInteger(p) ||
+    n < MIN_SCRYPT_N ||
+    n > MAX_SCRYPT_N ||
+    (n & (n - 1)) !== 0 ||
+    r < 1 ||
+    r > MAX_SCRYPT_R ||
+    p < 1 ||
+    p > MAX_SCRYPT_P
+  ) {
+    return false;
+  }
 
   let salt;
   let expected;
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(parts[4]) || !/^[A-Za-z0-9+/]+={0,2}$/.test(parts[5])) {
+    return false;
+  }
   try {
     salt = Buffer.from(parts[4], 'base64');
     expected = Buffer.from(parts[5], 'base64');
   } catch {
     return false;
   }
-  if (!salt.length || !expected.length) return false;
+  if (salt.length < 16 || salt.length > 64 || expected.length !== KEY_LENGTH) return false;
 
   try {
     const derived = Buffer.from(
@@ -61,7 +84,7 @@ export async function verifyPassword(password, stored) {
         N: n,
         r,
         p,
-        maxmem: 128 * 1024 * 1024,
+        maxmem: 256 * 1024 * 1024,
       })
     );
     return derived.length === expected.length && timingSafeEqual(derived, expected);
@@ -70,17 +93,34 @@ export async function verifyPassword(password, stored) {
   }
 }
 
-export async function ensureAdminPassword(store, defaultPassword) {
+export async function ensureAdminPassword(store, adminPassword) {
   const existing = store.getSetting('password_hash');
   if (existing) {
-    return { isDefault: store.getSetting('password_is_default') === '1' };
+    if (store.getSetting('password_is_default') !== '1') {
+      return { isDefault: false, initialized: false };
+    }
+    if (!adminPassword) {
+      throw new Error('The database still uses a legacy default password. Set a strong ADMIN_PASSWORD to migrate it before startup.');
+    }
+    const strength = validatePasswordStrength(adminPassword);
+    if (strength) throw new Error(strength);
+    const hash = await hashPassword(adminPassword);
+    store.setSetting('password_hash', hash);
+    store.setSetting('password_updated_at', new Date().toISOString());
+    store.setSetting('password_is_default', '0');
+    return { isDefault: false, initialized: false, migrated: true };
   }
-  const password = defaultPassword || 'realm123';
-  const hash = await hashPassword(password);
+
+  if (!adminPassword) {
+    throw new Error('ADMIN_PASSWORD is required to initialize a new database (minimum 16 characters).');
+  }
+  const strength = validatePasswordStrength(adminPassword);
+  if (strength) throw new Error(strength);
+  const hash = await hashPassword(adminPassword);
   store.setSetting('password_hash', hash);
   store.setSetting('password_updated_at', new Date().toISOString());
-  store.setSetting('password_is_default', password === 'realm123' ? '1' : '0');
-  return { isDefault: password === 'realm123' };
+  store.setSetting('password_is_default', '0');
+  return { isDefault: false, initialized: true };
 }
 
 export async function changeAdminPassword(store, currentPassword, newPassword) {
@@ -132,64 +172,3 @@ export function validateSession(store, token) {
   return session;
 }
 
-export function createLoginLimiter(options = {}) {
-  const maxAttempts = options.maxAttempts || 5;
-  const windowMs = options.windowMs || 15 * 60 * 1000;
-  const blockMs = options.blockMs || 15 * 60 * 1000;
-  const entries = new Map();
-
-  function normalize(ip) {
-    return String(ip || 'unknown');
-  }
-
-  function check(ip) {
-    const key = normalize(ip);
-    const now = Date.now();
-    const entry = entries.get(key);
-    if (!entry) return { blocked: false, retryAfter: 0 };
-    if (entry.blockedUntil && entry.blockedUntil > now) {
-      return { blocked: true, retryAfter: Math.ceil((entry.blockedUntil - now) / 1000) };
-    }
-    if (entry.firstAt + windowMs < now) {
-      entries.delete(key);
-      return { blocked: false, retryAfter: 0 };
-    }
-    return { blocked: false, retryAfter: 0 };
-  }
-
-  function fail(ip) {
-    const key = normalize(ip);
-    const now = Date.now();
-    let entry = entries.get(key);
-    if (!entry || entry.firstAt + windowMs < now) {
-      entry = { count: 0, firstAt: now, blockedUntil: 0 };
-    }
-    entry.count += 1;
-    if (entry.count >= maxAttempts) {
-      entry.blockedUntil = now + blockMs;
-    }
-    entries.set(key, entry);
-    if (entries.size > 5000) {
-      for (const [keyName, value] of entries) {
-        if (value.firstAt + windowMs < now && (!value.blockedUntil || value.blockedUntil < now)) {
-          entries.delete(keyName);
-        }
-      }
-    }
-    return { blocked: Boolean(entry.blockedUntil && entry.blockedUntil > now) };
-  }
-
-  function success(ip) {
-    entries.delete(normalize(ip));
-  }
-
-  function cleanup(now = Date.now()) {
-    for (const [key, entry] of entries) {
-      if (entry.firstAt + windowMs < now && (!entry.blockedUntil || entry.blockedUntil < now)) {
-        entries.delete(key);
-      }
-    }
-  }
-
-  return { check, fail, success, cleanup };
-}

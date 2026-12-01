@@ -13,6 +13,10 @@ import {
   MAX_ANSWER_LENGTH,
   APPLICATION_RATE_LIMIT,
   normalizeBasePath,
+  parseTrustedProxyCidrs,
+  normalizePublicUrl,
+  assertSecureRuntimeConfig,
+  MIN_DECISION_SECRET_LENGTH,
 } from './config.mjs';
 import { openDatabase } from './db.mjs';
 import {
@@ -22,13 +26,20 @@ import {
   hashToken,
   validateSession,
   verifyPassword,
-  createLoginLimiter,
 } from './auth.mjs';
 import { validateContent, ValidationError } from './validate.mjs';
 import { saveUpload, mimeForUpload, resolveUploadPath } from './uploads.mjs';
 import { sendMail, sendWebhook, editWebhookMessage } from './mailer.mjs';
-import { signDecision, readDecision, publicBaseUrl, issueDecisionCsrf, verifyDecisionCsrf } from './decisions.mjs';
+import {
+  signDecision,
+  readDecision,
+  publicBaseUrl,
+  issueDecisionCsrf,
+  verifyDecisionCsrf,
+  isStrongDecisionSecret,
+} from './decisions.mjs';
 import { randomUUID } from 'node:crypto';
+import { createOutboxWorker } from './outbox.mjs';
 import * as H from './http.mjs';
 
 const COOKIE_NAME = 'realm_admin';
@@ -40,18 +51,33 @@ function delay(ms) {
 
 export async function createApp(options = {}) {
   const dataDir = options.dataDir;
+  const host = options.host || '127.0.0.1';
   const basePath = normalizeBasePath(options.basePath || '');
   const cookieSecureOption = Boolean(options.cookieSecure);
-  const trustProxy = Boolean(options.trustProxy);
-  const defaultPassword = options.defaultPassword || 'realm123';
+  const trustedProxyCidrs = parseTrustedProxyCidrs(options.trustedProxyCidrs || []);
+  const trustProxy = Boolean(options.trustProxy || trustedProxyCidrs.length > 0);
+  const publicUrlOption = normalizePublicUrl(options.publicUrl || '');
+  assertSecureRuntimeConfig({
+    host,
+    cookieSecure: cookieSecureOption,
+    publicUrl: publicUrlOption,
+    trustProxy,
+    trustedProxyCidrs,
+  });
 
   const store = await openDatabase({ dataDir });
-  const passwordState = await ensureAdminPassword(store, defaultPassword);
-  const seed = validateContent(JSON.parse(await readFile(SEED_FILE, 'utf8')));
-  await store.seedContent(seed);
-  store.purgeExpiredSessions();
+  let passwordState;
+  try {
+    passwordState = await ensureAdminPassword(store, options.adminPassword || '');
+    const seed = validateContent(JSON.parse(await readFile(SEED_FILE, 'utf8')));
+    await store.seedContent(seed);
+    store.purgeExpiredSessions();
+  } catch (error) {
+    store.close();
+    throw error;
+  }
 
-  const limiter = createLoginLimiter();
+  const isTrustedProxy = H.createTrustedProxyResolver(trustedProxyCidrs);
   const pageCache = new Map();
   const hashCache = new Map();
 
@@ -63,6 +89,8 @@ export async function createApp(options = {}) {
     mailProvider: options.mailProvider || '',
     mailApiKey: options.mailApiKey || '',
     mailFrom: options.mailFrom || '',
+    publicUrl: publicUrlOption,
+    decisionSecret: options.decisionSecret || '',
   };
 
   function readConfig() {
@@ -97,6 +125,7 @@ export async function createApp(options = {}) {
       mailKeyMask: cfg.mailApiKey ? maskSecret(cfg.mailApiKey) : '',
       mailReady: Boolean(['resend', 'brevo'].includes(String(cfg.mailProvider).toLowerCase()) && cfg.mailApiKey && cfg.mailFrom),
       webhookReady: Boolean(cfg.webhookUrl),
+      decisionReady: Boolean(cfg.publicUrl && isStrongDecisionSecret(cfg.decisionSecret)),
     };
   }
 
@@ -121,8 +150,7 @@ export async function createApp(options = {}) {
   function secureCookie(req) {
     return (
       cookieSecureOption ||
-      Boolean(req.socket && req.socket.encrypted) ||
-      (trustProxy && String(req.headers['x-forwarded-proto'] || '').toLowerCase() === 'https')
+      Boolean(req.socket && req.socket.encrypted)
     );
   }
 
@@ -199,7 +227,7 @@ export async function createApp(options = {}) {
     H.setCsp(res, { hashes: template.hashes });
     H.sendBuffer(req, res, 200, page, {
       'Content-Type': 'text/html; charset=utf-8',
-      'Cache-Control': 'no-cache',
+      'Cache-Control': fileName === 'admin.html' ? 'no-store' : 'no-cache',
     });
   }
 
@@ -213,9 +241,16 @@ export async function createApp(options = {}) {
 
   async function handleLogin(req, res) {
     H.requireCsrf(req, cookieSecureOption);
-    const ip = H.getClientIp(req, trustProxy);
-    const limit = limiter.check(ip);
+    const ip = H.getClientIp(req, isTrustedProxy);
+    const limit = store.consumeRateLimit({
+      key: ip,
+      bucket: 'admin-login',
+      max: 5,
+      windowMs: 15 * 60 * 1000,
+      blockMs: 15 * 60 * 1000,
+    });
     if (limit.blocked) {
+      store.appendAudit('login.rate_limited', hashToken(ip).slice(0, 16), { bucket: 'admin-login' });
       res.setHeader('Retry-After', String(limit.retryAfter || 900));
       H.sendError(res, 429, 'محاولات دخول كثيرة. حاول بعد ' + Math.ceil((limit.retryAfter || 900) / 60) + ' دقيقة.', 'RATE_LIMITED');
       return;
@@ -234,13 +269,12 @@ export async function createApp(options = {}) {
     const ok = await verifyPassword(password, stored);
 
     if (!ok) {
-      limiter.fail(ip);
       await delay(180);
       H.sendError(res, 401, 'كلمة المرور غير صحيحة.', 'INVALID_CREDENTIALS');
       return;
     }
 
-    limiter.success(ip);
+    store.resetRateLimit('admin-login', ip);
     const token = createSessionToken();
     store.createSession(hashToken(token), Date.now() + SESSION_TTL_MS);
     setSessionCookie(req, res, token);
@@ -341,10 +375,17 @@ export async function createApp(options = {}) {
   async function handleApplicationSubmit(req, res) {
     H.requireCsrf(req, cookieSecureOption);
 
-    const ip = H.getClientIp(req, trustProxy);
-    const since = new Date(Date.now() - APPLICATION_RATE_LIMIT.windowMs).toISOString();
-    if (store.countApplicationsSince(since, ip) >= APPLICATION_RATE_LIMIT.max) {
-      res.setHeader('Retry-After', String(Math.ceil(APPLICATION_RATE_LIMIT.windowMs / 1000)));
+    const ip = H.getClientIp(req, isTrustedProxy);
+    const limit = store.consumeRateLimit({
+      key: ip,
+      bucket: 'activation',
+      max: APPLICATION_RATE_LIMIT.max,
+      windowMs: APPLICATION_RATE_LIMIT.windowMs,
+      blockMs: APPLICATION_RATE_LIMIT.windowMs,
+    });
+    if (limit.blocked) {
+      store.appendAudit('activation.rate_limited', hashToken(ip).slice(0, 16), { bucket: 'activation' });
+      res.setHeader('Retry-After', String(limit.retryAfter || Math.ceil(APPLICATION_RATE_LIMIT.windowMs / 1000)));
       H.sendError(res, 429, 'تم إرسال عدة طلبات من نفس الجهاز. حاول بعد ساعة.', 'RATE_LIMITED');
       return;
     }
@@ -400,59 +441,54 @@ export async function createApp(options = {}) {
       return;
     }
 
+    const applicationId = randomUUID();
+    const cfg = readConfig();
+    const base = publicBaseUrl(cfg.publicUrl);
+    const acceptToken = signDecision(cfg.decisionSecret, { applicationId, decision: 'accepted' });
+    const rejectToken = signDecision(cfg.decisionSecret, { applicationId, decision: 'rejected' });
+    const link = (token, label) =>
+      base && token
+        ? { type: 2, style: 5, url: base + '/decide?t=' + encodeURIComponent(token), label }
+        : null;
+    const buttons = [link(acceptToken, 'قبول'), link(rejectToken, 'رفض')].filter(Boolean);
+    const fields = answers.map((answer) => ({
+      name: answer.label.replace(/\s*\*$/, '').slice(0, 256),
+      value: (answer.value || '—').slice(0, 1024),
+      inline: false,
+    }));
+    const webhookPayload = {
+      username: 'The Realm Cfw — طلبات التفعيل',
+      content: 'طلب تفعيل جديد من ' + (form.content.general.siteName || 'The Realm Cfw') + ' — ' + email,
+      nonce: applicationId.slice(0, 25),
+      enforce_nonce: true,
+      embeds: [
+        {
+          title: 'طلب تفعيل جديد',
+          color: 0xc1121f,
+          timestamp: new Date().toISOString(),
+          fields: fields.slice(0, 25),
+          footer: { text: 'رقم الطلب ' + applicationId.slice(0, 8) },
+        },
+      ],
+      components: buttons.length ? [{ type: 1, components: buttons }] : undefined,
+    };
+    const jobs = cfg.webhookUrl
+      ? [{
+          kind: 'webhook:create',
+          payload: { payload: webhookPayload },
+          idempotencyKey: 'webhook:create:' + applicationId,
+        }]
+      : [];
+
     const application = store.createApplication({
-      id: randomUUID(),
+      id: applicationId,
       createdAt: new Date().toISOString(),
       email,
       answers,
       originIp: ip,
+      webhookStatus: cfg.webhookUrl ? 'queued' : 'skipped',
+      jobs,
     });
-
-    const cfg = readConfig();
-    if (cfg.webhookUrl) {
-      const fields = answers.map((answer) => ({
-        name: answer.label.replace(/\s*\*$/, '').slice(0, 256),
-        value: (answer.value || '—').slice(0, 1024),
-        inline: false,
-      }));
-      const base = publicBaseUrl(cfg.publicUrl, req);
-      const acceptToken = signDecision(cfg.decisionSecret, { applicationId: application.id, decision: 'accepted' });
-      const rejectToken = signDecision(cfg.decisionSecret, { applicationId: application.id, decision: 'rejected' });
-      const link = (token, label) =>
-        base && token
-          ? { type: 2, style: 5, url: base + '/decide?t=' + encodeURIComponent(token), label }
-          : null;
-
-      const buttons = [
-        link(acceptToken, 'قبول'),
-        link(rejectToken, 'رفض'),
-      ].filter(Boolean);
-
-      const payload = {
-        username: 'The Realm Cfw — طلبات التفعيل',
-        content: 'طلب تفعيل جديد من ' + (form.content.general.siteName || 'The Realm Cfw') + ' — ' + application.email,
-
-        embeds: [
-          {
-            title: 'طلب تفعيل جديد',
-            color: 0xc1121f,
-            timestamp: application.createdAt,
-            fields: fields.slice(0, 25),
-            footer: { text: 'رقم الطلب ' + application.id.slice(0, 8) },
-          },
-        ],
-        components: buttons.length
-          ? [{ type: 1, components: buttons }]
-          : undefined,
-      };
-      const result = await sendWebhook(cfg.webhookUrl, payload);
-      store.setApplicationWebhook(application.id, result.ok ? 'sent' : 'failed', result.error || '');
-      if (result.ok && result.messageId) {
-        store.setApplicationMessage(application.id, result.messageId, cfg.webhookUrl);
-      }
-    } else {
-      store.setApplicationWebhook(application.id, 'skipped', '');
-    }
 
     H.sendJson(res, 201, { ok: true, id: application.id });
   }
@@ -495,6 +531,27 @@ export async function createApp(options = {}) {
       return;
     }
 
+    let publicUrl = typeof body.publicUrl === 'string' ? body.publicUrl.trim() : '';
+    if (publicUrl) {
+      try {
+        publicUrl = normalizePublicUrl(publicUrl, { required: true });
+      } catch {
+        H.sendJson(res, 400, { error: 'INVALID_PUBLIC_URL', message: 'رابط الموقع العام يجب أن يكون HTTPS صالحاً.' });
+        return;
+      }
+    }
+    let decisionSecret = '';
+    if (typeof body.decisionSecret === 'string' && body.decisionSecret.trim()) {
+      decisionSecret = body.decisionSecret.trim();
+      if (decisionSecret.length < MIN_DECISION_SECRET_LENGTH) {
+        H.sendJson(res, 400, {
+          error: 'WEAK_DECISION_SECRET',
+          message: 'المفتاح السري يجب أن يكون ' + MIN_DECISION_SECRET_LENGTH + ' حرفاً على الأقل.',
+        });
+        return;
+      }
+    }
+
     store.setSetting('activation_webhook_url', webhookUrl);
     store.setSetting('activation_mail_provider', provider);
     store.setSetting('activation_mail_from', mailFrom);
@@ -502,25 +559,8 @@ export async function createApp(options = {}) {
       store.setSetting('activation_mail_api_key', body.mailApiKey.trim());
     }
     if (body.clearMailKey === true) store.setSetting('activation_mail_api_key', '');
-
-    const publicUrl = typeof body.publicUrl === 'string' ? body.publicUrl.trim() : '';
-    if (publicUrl) {
-      let parsedPublic;
-      try {
-        parsedPublic = new URL(publicUrl);
-      } catch {
-        H.sendJson(res, 400, { error: 'INVALID_PUBLIC_URL', message: 'رابط الموقع العام غير صالح.' });
-        return;
-      }
-      if (parsedPublic.protocol !== 'https:' && parsedPublic.protocol !== 'http:') {
-        H.sendJson(res, 400, { error: 'INVALID_PUBLIC_URL', message: 'استخدم رابطاً يبدأ بـ http أو https.' });
-        return;
-      }
-    }
     store.setSetting('activation_public_url', publicUrl);
-    if (typeof body.decisionSecret === 'string' && body.decisionSecret.trim().length >= 32) {
-      store.setSetting('activation_decision_secret', body.decisionSecret.trim());
-    }
+    if (decisionSecret) store.setSetting('activation_decision_secret', decisionSecret);
 
     if (body.testWebhook === true && webhookUrl) {
       const probe = await sendWebhook(webhookUrl, {
@@ -605,6 +645,8 @@ export async function createApp(options = {}) {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'no-store',
       'Referrer-Policy': 'no-referrer',
+      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+      'X-Frame-Options': 'DENY',
     });
     res.end(html);
   }
@@ -617,52 +659,67 @@ export async function createApp(options = {}) {
     return status === 'accepted' ? 'تم قبول الطلب.' : 'تم رفض الطلب.';
   }
 
-  async function applyDecision(application, status, note, cfg) {
-    let mail = { status: 'skipped', error: '' };
-    if (cfg.mailProvider && cfg.mailApiKey && cfg.mailFrom) {
-      const row = store.getContentRow();
-      const siteName = row && row.content.general ? row.content.general.siteName : 'The Realm Cfw';
-      const message = applicationMessage(status, siteName, note);
-      const result = await sendMail({
-        provider: cfg.mailProvider,
-        apiKey: cfg.mailApiKey,
-        from: cfg.mailFrom,
-        to: application.email,
-        subject: message.subject,
-        text: message.text,
-        html: '<p>' + message.text.replace(/\n/g, '<br>') + '</p>',
-      });
-      mail = { status: result.ok ? 'sent' : 'failed', error: result.error || '' };
-    } else {
-      mail = { status: 'not_configured', error: 'لم يُهيّأ مزوّد البريد.' };
-    }
-
-    const updated = store.decideApplication(application.id, status, note, mail);
+  function queueDecision(application, status, note, cfg) {
+    const row = store.getContentRow();
+    const siteName = row && row.content.general ? row.content.general.siteName : 'The Realm Cfw';
+    const message = applicationMessage(status, siteName, note);
+    const jobs = [
+      {
+        kind: 'mail:decision',
+        payload: {
+          to: application.email,
+          subject: message.subject,
+          text: message.text,
+          html: '<p>' + escapeHtml(message.text).replace(/\n/g, '<br>') + '</p>',
+        },
+        idempotencyKey: 'mail:decision:' + application.id + ':' + status,
+      },
+    ];
 
     if (application.messageId && application.webhookUrl) {
-      const row = store.getContentRow();
-      const siteName = row && row.content.general ? row.content.general.siteName : 'The Realm Cfw';
-      await editWebhookMessage(application.webhookUrl, application.messageId, {
-        content:
-          (status === 'accepted' ? '✅ قُبل الطلب — ' : '❌ رُفض الطلب — ') + application.email +
-          ' · ' + siteName,
-        components: [],
-        embeds: [
-          {
-            title: status === 'accepted' ? 'تم قبول الطلب' : 'تم رفض الطلب',
-            color: status === 'accepted' ? 0x22c55e : 0xc1121f,
-            timestamp: new Date().toISOString(),
-            description:
-              'القرار: ' + decisionText(status, note) + '\n' +
-              (note ? 'ملاحظة: ' + note + '\n' : '') +
-              'البريد: ' + mailLabel(mail.status),
-            footer: { text: 'رقم الطلب ' + application.id.slice(0, 8) },
+      jobs.push({
+        kind: 'webhook:edit',
+        payload: {
+          webhookUrl: application.webhookUrl,
+          messageId: application.messageId,
+          payload: {
+            content:
+              (status === 'accepted' ? 'قُبل الطلب — ' : 'رُفض الطلب — ') + application.email +
+              ' · ' + siteName,
+            components: [],
+            embeds: [
+              {
+                title: status === 'accepted' ? 'تم قبول الطلب' : 'تم رفض الطلب',
+                color: status === 'accepted' ? 0x22c55e : 0xc1121f,
+                timestamp: new Date().toISOString(),
+                description:
+                  'القرار: ' + decisionText(status, note) + '\n' +
+                  (note ? 'ملاحظة: ' + note + '\n' : '') +
+                  'البريد: قيد الإرسال',
+                footer: { text: 'رقم الطلب ' + application.id.slice(0, 8) },
+              },
+            ],
           },
-        ],
+        },
+        idempotencyKey: 'webhook:edit:' + application.id + ':' + status,
       });
     }
 
-    return mail;
+    const updated = store.finalizeApplication({
+      id: application.id,
+      status,
+      note,
+      jobs,
+      mailStatus: 'queued',
+    });
+    if (updated) {
+      store.appendAudit('decision.finalized', application.id, {
+        status,
+        jobs: jobs.map((job) => job.kind),
+      });
+      return { jobs };
+    }
+    return null;
   }
 
   function mailLabel(status) {
@@ -671,6 +728,67 @@ export async function createApp(options = {}) {
     if (status === 'not_configured') return 'غير مُهيّأ';
     return 'لا قرار';
   }
+
+  async function executeOutboxJob(job) {
+    if (job.kind === 'webhook:create') {
+      const cfg = readConfig();
+      if (!cfg.webhookUrl) return { ok: false, skipped: true, error: 'Webhook غير مُهيّأ.' };
+      const result = await sendWebhook(cfg.webhookUrl, job.payload.payload || {});
+      return { ...result, webhookUrl: cfg.webhookUrl };
+    }
+
+    if (job.kind === 'webhook:edit') {
+      return editWebhookMessage(job.payload.webhookUrl, job.payload.messageId, job.payload.payload || {});
+    }
+
+    if (job.kind === 'mail:decision') {
+      const cfg = readConfig();
+      if (!cfg.mailProvider || !cfg.mailApiKey || !cfg.mailFrom) {
+        return { ok: false, skipped: true, error: 'مزوّد البريد غير مُهيّأ.' };
+      }
+      return sendMail({
+        provider: cfg.mailProvider,
+        apiKey: cfg.mailApiKey,
+        from: cfg.mailFrom,
+        to: job.payload.to,
+        subject: job.payload.subject,
+        text: job.payload.text,
+        html: job.payload.html,
+        idempotencyKey: job.idempotencyKey,
+      });
+    }
+
+    return { ok: false, error: 'نوع وظيفة الإشعار غير معروف: ' + job.kind };
+  }
+
+  async function onOutboxJobResult(job, result, status) {
+    if (status !== 'sent') {
+      store.appendAudit('outbox.' + status, String(job.id), {
+        kind: job.kind,
+        applicationId: job.applicationId,
+        error: String(result.error || '').slice(0, 300),
+      });
+    }
+    if (job.kind === 'webhook:create') {
+      const mapped = status === 'sent' ? 'sent' : status === 'skipped' ? 'skipped' : status === 'retrying' ? 'retrying' : 'failed';
+      store.setApplicationWebhook(job.applicationId, mapped, result.error || '');
+      if (result.ok && result.messageId) {
+        store.setApplicationMessage(job.applicationId, result.messageId, result.webhookUrl || readConfig().webhookUrl);
+      }
+      return;
+    }
+    if (job.kind === 'mail:decision') {
+      const mapped = status === 'sent' ? 'sent' : status === 'skipped' ? 'not_configured' : status === 'retrying' ? 'retrying' : 'failed';
+      store.setApplicationMail(job.applicationId, mapped, result.error || '');
+    }
+  }
+
+  const outboxWorker = createOutboxWorker(store, {
+    runJob: executeOutboxJob,
+    onResult: onOutboxJobResult,
+    timeoutMs: options.outboxTimeoutMs || 10_000,
+    pollIntervalMs: options.outboxPollIntervalMs || 1_000,
+  });
 
   /* GET /decide?t=… is opened from the Discord button; it never decides on
      its own, it only shows a confirmation form so a chat preview cannot
@@ -723,6 +841,8 @@ export async function createApp(options = {}) {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'no-store',
       'Referrer-Policy': 'no-referrer',
+      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+      'X-Frame-Options': 'DENY',
       'Set-Cookie': csrf.header,
     });
     res.end(html);
@@ -745,17 +865,17 @@ export async function createApp(options = {}) {
       decisionPage(res, 404, 'الطلب غير موجود', 'ربما حُذف الطلب.');
       return;
     }
-    if (application.status !== 'pending') {
-      decisionPage(res, 409, 'تم القرار سابقاً', 'هذا الطلب ' + (application.status === 'accepted' ? 'مقبول' : 'مرفوض') + ' بالفعل.');
+    const queued = queueDecision(application, checked.verdict.decision, '', checked.cfg);
+    if (!queued) {
+      const current = store.getApplication(application.id);
+      decisionPage(res, 409, 'تم القرار سابقاً', 'هذا الطلب ' + (current && current.status === 'accepted' ? 'مقبول' : 'مرفوض') + ' بالفعل.');
       return;
     }
-
-    const mail = await applyDecision(application, checked.verdict.decision, '', checked.cfg);
     decisionPage(
       res,
       200,
       checked.verdict.decision === 'accepted' ? 'تم قبول الطلب' : 'تم رفض الطلب',
-      'سُجّل القرار' + (mail.status === 'sent' ? ' وأُرسل البريد إلى اللاعب.' : mail.status === 'not_configured' ? '. البريد غير مُهيّأ فلم يُرسل إشعار.' : '، لكن تعذّر إرسال البريد: ' + (mail.error || 'خطأ غير معروف'))
+      'سُجّل القرار وأُضاف إشعار البريد إلى قائمة الإرسال.'
     );
   }
 
@@ -779,7 +899,6 @@ export async function createApp(options = {}) {
       const session = readSession(req);
       H.sendJson(res, 200, {
         authenticated: Boolean(session),
-        defaultPassword: session ? store.getSetting('password_is_default') === '1' : false,
       });
       return true;
     }
@@ -807,7 +926,6 @@ export async function createApp(options = {}) {
         content: row.content,
         revision: row.revision,
         updatedAt: row.updatedAt,
-        defaultPassword: store.getSetting('password_is_default') === '1',
       });
       return true;
     }
@@ -851,12 +969,6 @@ export async function createApp(options = {}) {
       return true;
     }
 
-    const decideMatch = pathname.match(/^\/api\/admin\/applications\/([A-Za-z0-9_-]+)\/decide$/);
-    if (req.method === 'POST' && decideMatch) {
-      await handleApplicationDecide(req, res, decideMatch[1]);
-      return true;
-    }
-
     const deleteMatch = pathname.match(/^\/api\/admin\/applications\/([A-Za-z0-9_-]+)$/);
     if (req.method === 'DELETE' && deleteMatch) {
       await handleApplicationDelete(req, res, deleteMatch[1]);
@@ -869,6 +981,7 @@ export async function createApp(options = {}) {
 
   async function handle(req, res) {
     H.setCommonHeaders(res);
+    if (cookieSecureOption) H.setHsts(res);
 
     let pathname;
     let parsedUrl;
@@ -899,7 +1012,6 @@ export async function createApp(options = {}) {
         ok: true,
         hasContent: Boolean(row),
         revision: row ? row.revision : 0,
-        sessions: store.countSessions(),
       });
       return;
     }
@@ -1022,19 +1134,28 @@ export async function createApp(options = {}) {
   const cleanupTimer = setInterval(() => {
     try {
       store.purgeExpiredSessions();
-      limiter.cleanup();
+      store.pruneRateLimits();
     } catch {
       /* cleanup is best-effort */
     }
   }, 60 * 60 * 1000);
   cleanupTimer.unref();
+  if (options.startOutboxWorker !== false) outboxWorker.start();
 
   return {
     server,
     store,
     basePath,
     passwordState,
+    outboxWorker,
     async listen(port = 0, host = '127.0.0.1') {
+      assertSecureRuntimeConfig({
+        host,
+        cookieSecure: cookieSecureOption,
+        publicUrl: publicUrlOption,
+        trustProxy,
+        trustedProxyCidrs,
+      });
       await new Promise((resolve, reject) => {
         server.once('error', reject);
         server.listen(port, host, () => {
@@ -1046,6 +1167,7 @@ export async function createApp(options = {}) {
     },
     async close() {
       clearInterval(cleanupTimer);
+      await outboxWorker.stop();
       await new Promise((resolve) => {
         if (!server.listening) {
           resolve();

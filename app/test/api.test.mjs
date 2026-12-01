@@ -24,13 +24,14 @@ async function start() {
     basePath: '',
     cookieSecure: false,
     trustProxy: false,
-    defaultPassword: 'realm123',
+    host: '127.0.0.1',
+    adminPassword: 'realm123456',
   });
   const address = await app.listen(0, '127.0.0.1');
   base = 'http://127.0.0.1:' + address.port;
 }
 
-async function login(password = 'realm123') {
+async function login(password = 'realm123456') {
   const response = await fetch(base + '/api/admin/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-CSRF': '1' },
@@ -138,12 +139,12 @@ test('rejects a POST without the CSRF header', async () => {
   const response = await fetch(base + '/api/admin/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ password: 'realm123' }),
+    body: JSON.stringify({ password: 'realm123456' }),
   });
   assert.equal(response.status, 403);
 });
 
-test('logs in with the default password', async () => {
+test('logs in with the configured password', async () => {
   const result = await login();
   assert.equal(result.response.status, 200);
   assert.match(result.cookie, /^realm_admin=/);
@@ -152,7 +153,6 @@ test('logs in with the default password', async () => {
   const session = await fetch(base + '/api/admin/session', { headers: { cookie } });
   const data = await session.json();
   assert.equal(data.authenticated, true);
-  assert.equal(data.defaultPassword, true);
 });
 
 test('reads and saves content with optimistic revision control', async () => {
@@ -508,7 +508,7 @@ test('saves integration settings and decides an application through a signed lin
       mailProvider: 'resend',
       mailFrom: 'no-reply@example.com',
       mailApiKey: 're_test_key',
-      publicUrl: base,
+      publicUrl: 'https://example.com',
       decisionSecret: secret,
     }),
   });
@@ -555,7 +555,7 @@ test('saves integration settings and decides an application through a signed lin
   const after = await (await fetch(base + '/api/admin/applications', { headers: { cookie } })).json();
   const decided = after.items.find((item) => item.id === pending.id);
   assert.equal(decided.status, 'accepted');
-  assert.ok(['failed', 'not_configured'].includes(decided.mailStatus));
+  assert.ok(['failed', 'not_configured', 'queued'].includes(decided.mailStatus));
 
   const again = await fetch(base + '/decide?t=' + encodeURIComponent(acceptToken));
   assert.equal(again.status, 409);
@@ -650,7 +650,7 @@ test('changes the password, ends other sessions and rejects the old password', a
   const response = await fetch(base + '/api/admin/password', {
     method: 'POST',
     headers: adminHeaders({ 'Content-Type': 'application/json' }),
-    body: JSON.stringify({ currentPassword: 'realm123', newPassword: 'realm45678' }),
+    body: JSON.stringify({ currentPassword: 'realm123456', newPassword: 'realm98765432' }),
   });
   assert.equal(response.status, 200);
 
@@ -658,10 +658,10 @@ test('changes the password, ends other sessions and rejects the old password', a
   assert.match(freshCookie, /^realm_admin=/);
   cookie = freshCookie;
 
-  const oldLogin = await login('realm123');
+  const oldLogin = await login('realm123456');
   assert.equal(oldLogin.response.status, 401);
 
-  const newLogin = await login('realm45678');
+  const newLogin = await login('realm98765432');
   assert.equal(newLogin.response.status, 200);
   cookie = newLogin.cookie;
 });
@@ -675,7 +675,7 @@ test('keeps content across a server restart', async () => {
   assert.equal(data.content.general.siteName, 'The Realm Cfw Updated');
   assert.equal(data.content.store.length, 1);
 
-  const result = await login('realm45678');
+  const result = await login('realm98765432');
   assert.equal(result.response.status, 200);
   cookie = result.cookie;
 });
@@ -684,7 +684,7 @@ test('rejects a weak replacement password', async () => {
   const response = await fetch(base + '/api/admin/password', {
     method: 'POST',
     headers: adminHeaders({ 'Content-Type': 'application/json' }),
-    body: JSON.stringify({ currentPassword: 'realm45678', newPassword: 'short' }),
+    body: JSON.stringify({ currentPassword: 'realm98765432', newPassword: 'short' }),
   });
   assert.equal(response.status, 400);
   const data = await response.json();

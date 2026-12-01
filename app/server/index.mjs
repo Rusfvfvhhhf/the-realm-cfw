@@ -15,16 +15,15 @@ const address = await app.listen(config.port, config.host);
 const host = !address || typeof address === 'string' ? config.host : address.address;
 const port = address && typeof address === 'object' ? address.port : config.port;
 const displayHost = host === '::' || host === '0.0.0.0' ? '127.0.0.1' : host;
+const localBase = 'http://' + displayHost + ':' + port + (config.basePath || '');
+const siteUrl = config.publicUrl || localBase;
 
 console.log('');
 console.log('  The Realm Cfw — لوحة التحكم الإدارية');
 console.log('  ─────────────────────────────────');
-console.log('  الموقع:        http://' + displayHost + ':' + port + (config.basePath || '') + '/');
-console.log('  لوحة التحكم:   http://' + displayHost + ':' + port + (config.basePath || '') + '/admin');
+console.log('  الموقع:        ' + siteUrl + '/');
+console.log('  لوحة التحكم:   ' + siteUrl + '/admin');
 console.log('  البيانات:      ' + config.dataDir);
-if (app.passwordState && app.passwordState.isDefault) {
-  console.log('  ⚠  كلمة المرور ما تزال الافتراضية. غيّرها من تبويب «عام».');
-}
 console.log('');
 
 let shuttingDown = false;

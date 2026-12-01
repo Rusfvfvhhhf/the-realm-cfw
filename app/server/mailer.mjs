@@ -1,4 +1,5 @@
 const PROVIDERS = new Set(['resend', 'brevo']);
+const REQUEST_TIMEOUT_MS = 10_000;
 
 export function supportedProviders() {
   return ['resend', 'brevo'];
@@ -9,7 +10,7 @@ export function supportedProviders() {
  * No SMTP client and no npm dependency: Node's built-in fetch only.
  * Returns { ok, provider, error } and never throws.
  */
-export async function sendMail({ provider, apiKey, from, to, subject, text, html }) {
+export async function sendMail({ provider, apiKey, from, to, subject, text, html, idempotencyKey = '' }) {
   const name = String(provider || '').toLowerCase().trim();
   if (!PROVIDERS.has(name)) {
     return { ok: false, provider: name, error: 'مزوّد البريد غير مدعوم (resend أو brevo).' };
@@ -22,9 +23,11 @@ export async function sendMail({ provider, apiKey, from, to, subject, text, html
     if (name === 'resend') {
       const response = await fetch('https://api.resend.com/emails', {
         method: 'POST',
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
         headers: {
           Authorization: 'Bearer ' + apiKey,
           'Content-Type': 'application/json',
+          ...(idempotencyKey ? { 'Idempotency-Key': String(idempotencyKey) } : {}),
         },
         body: JSON.stringify({ from, to: [to], subject, text, html }),
       });
@@ -35,6 +38,7 @@ export async function sendMail({ provider, apiKey, from, to, subject, text, html
 
     const response = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       headers: {
         'api-key': apiKey,
         'Content-Type': 'application/json',
@@ -89,6 +93,7 @@ export async function sendWebhook(url, payload) {
     const withWait = parsed.search ? endpoint + '&wait=true' : endpoint + '?wait=true';
     const response = await fetch(withWait, {
       method: 'POST',
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify(payload),
     });
@@ -129,6 +134,7 @@ export async function editWebhookMessage(url, messageId, payload) {
   try {
     const response = await fetch(endpoint, {
       method: 'PATCH',
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify(payload),
     });

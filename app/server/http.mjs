@@ -2,6 +2,7 @@ import { createReadStream } from 'node:fs';
 import { stat, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import net from 'node:net';
 import { brotliCompressSync, gzipSync, constants as zlibConstants } from 'node:zlib';
 import { MAX_JSON_BYTES } from './config.mjs';
 
@@ -48,6 +49,10 @@ export function setCommonHeaders(res) {
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
   res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
   res.setHeader('X-XSS-Protection', '0');
+}
+
+export function setHsts(res) {
+  res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
 }
 
 export function normalizeNewlines(text) {
@@ -242,13 +247,50 @@ export function serializeCookie(name, value, options = {}) {
   return parts.join('; ');
 }
 
-export function getClientIp(req, trustProxy) {
-  if (trustProxy) {
-    const forwarded = req.headers['x-forwarded-for'];
-    if (forwarded) return String(forwarded).split(',')[0].trim();
+function normalizeIp(value) {
+  let text = String(value || '').trim();
+  if (!text) return '';
+  if (text.startsWith('[') && text.includes(']')) text = text.slice(1, text.indexOf(']'));
+  if (/^\d{1,3}(?:\.\d{1,3}){3}:\d+$/.test(text)) text = text.slice(0, text.lastIndexOf(':'));
+  return text.replace(/^::ffff:/i, '');
+}
+
+export function createTrustedProxyResolver(cidrs = []) {
+  if (!cidrs.length) return () => false;
+  const blockList = new net.BlockList();
+  cidrs.forEach((cidr) => {
+    const text = String(cidr);
+    const slash = text.lastIndexOf('/');
+    const address = slash === -1 ? text : text.slice(0, slash);
+    const family = net.isIP(address);
+    if (!family) throw new Error('Invalid trusted proxy address: ' + text);
+    const maxPrefix = family === 4 ? 32 : 128;
+    const prefix = slash === -1 ? maxPrefix : Number(text.slice(slash + 1));
+    blockList.addSubnet(address, prefix, family === 4 ? 'ipv4' : 'ipv6');
+  });
+
+  return function isTrustedProxy(address) {
+    const value = normalizeIp(address);
+    const family = net.isIP(value);
+    if (!family) return false;
+    return blockList.check(value, family === 4 ? 'ipv4' : 'ipv6');
+  };
+}
+
+export function getClientIp(req, isTrustedProxy = () => false) {
+  const remoteAddress = normalizeIp(req.socket && req.socket.remoteAddress ? req.socket.remoteAddress : 'unknown');
+  if (!remoteAddress || !isTrustedProxy(remoteAddress)) return remoteAddress || 'unknown';
+
+  const forwarded = String(req.headers['x-forwarded-for'] || '');
+  if (!forwarded) return remoteAddress;
+
+  const hops = forwarded.split(',').map(normalizeIp).filter(Boolean);
+  for (let index = hops.length - 1; index >= 0; index -= 1) {
+    const hop = hops[index];
+    if (!net.isIP(hop) || isTrustedProxy(hop)) continue;
+    return hop;
   }
-  const address = req.socket && req.socket.remoteAddress ? req.socket.remoteAddress : 'unknown';
-  return address.replace(/^::ffff:/, '');
+  return remoteAddress;
 }
 
 export function isSameOrigin(req, cookieSecure) {
@@ -258,10 +300,7 @@ export function isSameOrigin(req, cookieSecure) {
   if (!origin) return true;
   const host = req.headers.host;
   if (!host) return false;
-  const allowed = new Set(['http://' + host, 'https://' + host]);
-  if (cookieSecure) {
-    allowed.add('https://' + host);
-  }
+  const allowed = new Set([(cookieSecure ? 'https://' : 'http://') + host]);
   return allowed.has(String(origin));
 }
 

@@ -52,6 +52,48 @@ CREATE TABLE IF NOT EXISTS applications (
 
 CREATE INDEX IF NOT EXISTS idx_applications_created ON applications(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_applications_status ON applications(status);
+
+CREATE TABLE IF NOT EXISTS rate_limit_buckets (
+  key TEXT PRIMARY KEY,
+  bucket TEXT NOT NULL,
+  window_start INTEGER NOT NULL,
+  count INTEGER NOT NULL,
+  blocked_until INTEGER NOT NULL DEFAULT 0,
+  updated_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_rate_limit_buckets_updated
+  ON rate_limit_buckets(updated_at);
+
+CREATE TABLE IF NOT EXISTS outbox_jobs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  application_id TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  payload_json TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending',
+  attempts INTEGER NOT NULL DEFAULT 0,
+  max_attempts INTEGER NOT NULL DEFAULT 3,
+  next_attempt_at INTEGER NOT NULL,
+  locked_at INTEGER,
+  last_error TEXT NOT NULL DEFAULT '',
+  idempotency_key TEXT NOT NULL UNIQUE,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  FOREIGN KEY (application_id) REFERENCES applications(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_outbox_jobs_due
+  ON outbox_jobs(status, next_attempt_at, id);
+
+CREATE TABLE IF NOT EXISTS audit_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  event_type TEXT NOT NULL,
+  subject_id TEXT NOT NULL,
+  detail_json TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_audit_log_created ON audit_log(created_at DESC);
 `;
 
 /** Adds columns that older databases lack; safe to run on every start. */
@@ -66,6 +108,10 @@ function migrate(db) {
       db.exec('ALTER TABLE applications ADD COLUMN ' + name + ' ' + type);
     }
   });
+
+  // A process that stopped while a worker was running leaves a locked row.
+  // Requeue it on startup so notifications are not stranded forever.
+  db.prepare("UPDATE outbox_jobs SET status = 'pending', locked_at = NULL, updated_at = ? WHERE status = 'running'").run(Date.now());
 }
 
 export async function openDatabase({ dataDir }) {
@@ -123,7 +169,10 @@ export async function openDatabase({ dataDir }) {
     countApplications: db.prepare('SELECT COUNT(*) AS total FROM applications'),
     countPending: db.prepare("SELECT COUNT(*) AS total FROM applications WHERE status = 'pending'"),
     decideApplication: db.prepare(
-      'UPDATE applications SET status = ?, decided_at = ?, decision_note = ?, mail_status = ?, mail_error = ? WHERE id = ?'
+      "UPDATE applications SET status = ?, decided_at = ?, decision_note = ?, mail_status = ?, mail_error = ? WHERE id = ? AND status = 'pending'"
+    ),
+    setApplicationMail: db.prepare(
+      'UPDATE applications SET mail_status = ?, mail_error = ? WHERE id = ?'
     ),
     setApplicationWebhook: db.prepare(
       'UPDATE applications SET webhook_status = ?, webhook_error = ? WHERE id = ?'
@@ -134,6 +183,44 @@ export async function openDatabase({ dataDir }) {
     deleteApplication: db.prepare('DELETE FROM applications WHERE id = ?'),
     recentApplicationsSince: db.prepare(
       'SELECT COUNT(*) AS total FROM applications WHERE created_at >= ? AND origin_ip = ?'
+    ),
+    getRateBucket: db.prepare('SELECT * FROM rate_limit_buckets WHERE key = ?'),
+    insertRateBucket: db.prepare(
+      'INSERT INTO rate_limit_buckets (key, bucket, window_start, count, blocked_until, updated_at) VALUES (?, ?, ?, ?, ?, ?)'
+    ),
+    updateRateBucket: db.prepare(
+      'UPDATE rate_limit_buckets SET window_start = ?, count = ?, blocked_until = ?, updated_at = ? WHERE key = ?'
+    ),
+    deleteRateBucket: db.prepare('DELETE FROM rate_limit_buckets WHERE key = ?'),
+    pruneRateBuckets: db.prepare('DELETE FROM rate_limit_buckets WHERE updated_at < ?'),
+    insertOutboxJob: db.prepare(
+      `INSERT OR IGNORE INTO outbox_jobs
+       (application_id, kind, payload_json, status, attempts, max_attempts, next_attempt_at,
+        locked_at, last_error, idempotency_key, created_at, updated_at)
+       VALUES (?, ?, ?, 'pending', 0, ?, ?, NULL, '', ?, ?, ?)`
+    ),
+    claimOutboxJob: db.prepare(
+      `UPDATE outbox_jobs
+       SET status = 'running', attempts = attempts + 1, locked_at = ?, updated_at = ?
+       WHERE id = (
+         SELECT id FROM outbox_jobs
+         WHERE status = 'pending' AND next_attempt_at <= ?
+         ORDER BY next_attempt_at ASC, id ASC
+         LIMIT 1
+       )
+       RETURNING *`
+    ),
+    finishOutboxJob: db.prepare(
+      `UPDATE outbox_jobs
+       SET status = ?, next_attempt_at = ?, locked_at = NULL, last_error = ?, updated_at = ?
+       WHERE id = ?`
+    ),
+    listOutboxJobs: db.prepare('SELECT * FROM outbox_jobs ORDER BY id DESC LIMIT ?'),
+    insertAudit: db.prepare(
+      'INSERT INTO audit_log (event_type, subject_id, detail_json, created_at) VALUES (?, ?, ?, ?)'
+    ),
+    pruneAudit: db.prepare(
+      'DELETE FROM audit_log WHERE id NOT IN (SELECT id FROM audit_log ORDER BY id DESC LIMIT 10000)'
     ),
   };
 
@@ -285,16 +372,62 @@ export async function openDatabase({ dataDir }) {
     };
   }
 
-  function createApplication({ id, createdAt, email, answers, originIp }) {
-    statements.insertApplication.run(
-      id,
-      createdAt,
-      'pending',
-      String(email || ''),
-      JSON.stringify(answers || []),
-      String(originIp || ''),
-      'pending'
+  function toOutboxJob(row) {
+    if (!row) return null;
+    let payload = {};
+    try {
+      payload = JSON.parse(row.payload_json);
+    } catch {
+      payload = {};
+    }
+    return {
+      id: Number(row.id),
+      applicationId: row.application_id,
+      kind: row.kind,
+      payload,
+      status: row.status,
+      attempts: Number(row.attempts),
+      maxAttempts: Number(row.max_attempts),
+      nextAttemptAt: Number(row.next_attempt_at),
+      lastError: row.last_error || '',
+      idempotencyKey: row.idempotency_key,
+      createdAt: Number(row.created_at),
+      updatedAt: Number(row.updated_at),
+    };
+  }
+
+  function insertOutboxJob(job, now = Date.now()) {
+    statements.insertOutboxJob.run(
+      String(job.applicationId),
+      String(job.kind),
+      JSON.stringify(job.payload || {}),
+      Math.max(1, Math.min(10, Number(job.maxAttempts) || 3)),
+      Number(job.nextAttemptAt || now),
+      String(job.idempotencyKey),
+      now,
+      now
     );
+  }
+
+  function createApplication({ id, createdAt, email, answers, originIp, webhookStatus = 'skipped', jobs = [] }) {
+    const now = Date.now();
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      statements.insertApplication.run(
+        id,
+        createdAt,
+        'pending',
+        String(email || ''),
+        JSON.stringify(answers || []),
+        String(originIp || ''),
+        String(webhookStatus || 'skipped')
+      );
+      jobs.forEach((job) => insertOutboxJob({ ...job, applicationId: id }, now));
+      db.exec('COMMIT');
+    } catch (error) {
+      try { db.exec('ROLLBACK'); } catch { /* already rolled back */ }
+      throw error;
+    }
     return toApplication(statements.getApplication.get(id));
   }
 
@@ -318,17 +451,44 @@ export async function openDatabase({ dataDir }) {
     return { total: total ? Number(total.total) : 0, pending: pending ? Number(pending.total) : 0 };
   }
 
-  function decideApplication(id, status, note, mail) {
+  function finalizeApplication({ id, status, note = '', jobs = [], mailStatus = 'queued' }) {
     const now = new Date().toISOString();
-    statements.decideApplication.run(
-      String(status),
-      now,
-      String(note || ''),
-      mail && mail.status ? String(mail.status) : '',
-      mail && mail.error ? String(mail.error) : '',
-      String(id)
-    );
+    const epoch = Date.now();
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      const result = statements.decideApplication.run(
+        String(status),
+        now,
+        String(note || ''),
+        String(mailStatus || ''),
+        '',
+        String(id)
+      );
+      if (Number(result.changes) !== 1) {
+        db.exec('COMMIT');
+        return null;
+      }
+      jobs.forEach((job) => insertOutboxJob({ ...job, applicationId: id }, epoch));
+      db.exec('COMMIT');
+    } catch (error) {
+      try { db.exec('ROLLBACK'); } catch { /* already rolled back */ }
+      throw error;
+    }
     return getApplication(id);
+  }
+
+  function decideApplication(id, status, note, mail) {
+    return finalizeApplication({
+      id,
+      status,
+      note,
+      jobs: [],
+      mailStatus: mail && mail.status ? mail.status : '',
+    });
+  }
+
+  function setApplicationMail(id, status, error) {
+    statements.setApplicationMail.run(String(status || ''), String(error || ''), String(id));
   }
 
   function setApplicationWebhook(id, status, error) {
@@ -341,6 +501,83 @@ export async function openDatabase({ dataDir }) {
 
   function deleteApplication(id) {
     return Number(statements.deleteApplication.run(String(id)).changes) > 0;
+  }
+
+  function consumeRateLimit({ key, bucket, max, windowMs, blockMs = windowMs, now = Date.now() }) {
+    const identifier = String(bucket) + ':' + String(key || 'unknown');
+    const maximum = Math.max(1, Number(max) || 1);
+    const window = Math.max(1, Number(windowMs) || 1);
+    const block = Math.max(1, Number(blockMs) || window);
+    let row;
+
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      row = statements.getRateBucket.get(identifier);
+      if (!row) {
+        statements.insertRateBucket.run(identifier, String(bucket), now, 1, 0, now);
+        db.exec('COMMIT');
+        return { allowed: true, blocked: false, retryAfter: 0, remaining: maximum - 1 };
+      }
+
+      const blockedUntil = Number(row.blocked_until) || 0;
+      if (blockedUntil > now) {
+        db.exec('COMMIT');
+        return { allowed: false, blocked: true, retryAfter: Math.ceil((blockedUntil - now) / 1000), remaining: 0 };
+      }
+
+      let windowStart = Number(row.window_start);
+      let count = Number(row.count);
+      if (windowStart + window <= now) {
+        windowStart = now;
+        count = 0;
+      }
+
+      if (count >= maximum) {
+        const nextBlock = now + block;
+        statements.updateRateBucket.run(windowStart, count, nextBlock, now, identifier);
+        db.exec('COMMIT');
+        return { allowed: false, blocked: true, retryAfter: Math.ceil(block / 1000), remaining: 0 };
+      }
+
+      count += 1;
+      statements.updateRateBucket.run(windowStart, count, 0, now, identifier);
+      db.exec('COMMIT');
+      return {
+        allowed: true,
+        blocked: false,
+        retryAfter: 0,
+        remaining: Math.max(0, maximum - count),
+      };
+    } catch (error) {
+      try { db.exec('ROLLBACK'); } catch { /* already rolled back */ }
+      throw error;
+    }
+  }
+
+  function resetRateLimit(bucket, key) {
+    statements.deleteRateBucket.run(String(bucket) + ':' + String(key || 'unknown'));
+  }
+
+  function pruneRateLimits(retentionMs = 24 * 60 * 60 * 1000, now = Date.now()) {
+    statements.pruneRateBuckets.run(now - retentionMs);
+  }
+
+  function claimOutboxJob(now = Date.now()) {
+    return toOutboxJob(statements.claimOutboxJob.get(now, now, now));
+  }
+
+  function finishOutboxJob(id, { status, nextAttemptAt = Date.now(), lastError = '', now = Date.now() }) {
+    statements.finishOutboxJob.run(String(status), Number(nextAttemptAt), String(lastError || ''), now, Number(id));
+  }
+
+  function listOutboxJobs(limit = 100) {
+    return statements.listOutboxJobs.all(Math.max(1, Math.min(500, Number(limit) || 100))).map(toOutboxJob);
+  }
+
+  function appendAudit(eventType, subjectId, detail = {}) {
+    const safeDetail = String(JSON.stringify(detail || {})).slice(0, 4096);
+    statements.insertAudit.run(String(eventType), String(subjectId || ''), safeDetail, new Date().toISOString());
+    if (Math.random() < 0.02) statements.pruneAudit.run();
   }
 
   async function readSeed(file) {
@@ -376,6 +613,15 @@ export async function openDatabase({ dataDir }) {
     listApplications,
     countApplications,
     countApplicationsSince,
+    consumeRateLimit,
+    resetRateLimit,
+    pruneRateLimits,
+    finalizeApplication,
+    setApplicationMail,
+    claimOutboxJob,
+    finishOutboxJob,
+    listOutboxJobs,
+    appendAudit,
     decideApplication,
     setApplicationWebhook,
     setApplicationMessage,
