@@ -5,7 +5,7 @@ This repository contains both deliverables:
 - `app/` - Node.js server, admin dashboard, SQLite storage, uploads, outbox, tests, and source assets.
 - `site/` - the generated static GitHub Pages deployment.
 - `.github/workflows/security.yml` - application tests plus public-media metadata scanning.
-- `.github/workflows/pages.yml` - deploys `site/` to GitHub Pages.
+- `.github/workflows/pages.yml` - deploys `site/` to `https://the-realm-cfw.github.io/the-realm-cfw/`.
 - `MIGRATION.md` - how to consolidate the two historical GitHub repositories safely.
 
 Before deploying:
