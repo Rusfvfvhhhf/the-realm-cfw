@@ -33,3 +33,21 @@ test('package version is pinned for the Supabase browser client', async () => {
   const pkg = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
   assert.match(pkg.dependencies['@supabase/supabase-js'], /^2\.120\.0$/);
 });
+
+test('password change UI never asks for the previous password', async () => {
+  const html = await readFile(path.join(root, 'src', 'admin.html'), 'utf8');
+  const js = await readFile(path.join(root, 'src', 'admin.js'), 'utf8');
+  assert.doesNotMatch(html, /id="current-password"/);
+  const start = js.indexOf('async function changePassword');
+  const end = js.indexOf('async function logout', start);
+  assert.ok(start >= 0 && end > start);
+  const changePassword = js.slice(start, end);
+  assert.doesNotMatch(changePassword, /signInWithPassword/);
+  assert.match(changePassword, /auth\.updateUser\(\{ password: nextValue \}\)/);
+});
+
+test('Supabase Auth disables old-password and recent-login reauthentication requirements', async () => {
+  const config = await readFile(path.join(root, 'supabase', 'config.jsonc'), 'utf8');
+  assert.match(config, /"secure_password_change"\s*:\s*false/);
+  assert.match(config, /"require_current_password"\s*:\s*false/);
+});

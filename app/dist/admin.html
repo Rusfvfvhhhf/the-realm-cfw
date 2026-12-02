@@ -2120,12 +2120,8 @@ a { color: inherit; }
 
                     <div class="admin-card">
                         <h3>كلمة مرور لوحة التحكم</h3>
-                        <p class="card-note">تُحفظ كلمة المرور مشفّرة (scrypt) ولا يمكن استرجاعها، فقط تغييرها. تغييرها يُنهي الجلسات الأخرى.</p>
+                        <p class="card-note">يكفي امتلاك جلسة إدارة صالحة لتعيين كلمة مرور جديدة؛ لن نطلب كلمة المرور الحالية. تغييرها يُنهي الجلسات الأخرى.</p>
                         <form id="password-form" class="admin-grid password-grid" autocomplete="off">
-                            <div class="admin-field">
-                                <label for="current-password">كلمة المرور الحالية</label>
-                                <div class="password-field"><input id="current-password" type="password" autocomplete="current-password" spellcheck="false" autocapitalize="off" required><button type="button" class="pw-toggle" data-password-toggle="current-password" aria-label="إظهار كلمة المرور" aria-pressed="false" title="إظهار كلمة المرور"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M1.8 12S5.4 5.8 12 5.8 22.2 12 22.2 12 18.6 18.2 12 18.2 1.8 12 1.8 12Z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path class="pw-slash" d="M4 4l16 16" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button></div><p class="caps-hint admin-caps" data-caps-hint hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 13.5h17L12 4.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 13.5v4.5M15 13.5v4.5" stroke="currentColor" stroke-width="1.6"/></svg><span>Caps Lock مُفعّل — ستُكتب الأحرف كبيرة.</span></p>
-                            </div>
                             <div class="admin-field">
                                 <label for="new-password">كلمة المرور الجديدة</label>
                                 <div class="password-field"><input id="new-password" type="password" autocomplete="new-password" minlength="8" spellcheck="false" autocapitalize="off" required><button type="button" class="pw-toggle" data-password-toggle="new-password" aria-label="إظهار كلمة المرور" aria-pressed="false" title="إظهار كلمة المرور"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M1.8 12S5.4 5.8 12 5.8 22.2 12 22.2 12 18.6 18.2 12 18.2 1.8 12 1.8 12Z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path class="pw-slash" d="M4 4l16 16" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button></div><p class="caps-hint admin-caps" data-caps-hint hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 13.5h17L12 4.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 13.5v4.5M15 13.5v4.5" stroke="currentColor" stroke-width="1.6"/></svg><span>Caps Lock مُفعّل — ستُكتب الأحرف كبيرة.</span></p>
@@ -2582,7 +2578,6 @@ const state = {
   applicationCounts: { total: 0, pending: 0 },
   openApplication: null,
   permissions: [],
-  userEmail: '',
   adminUsers: [],
   recoveryMode: false,
 };
@@ -5837,7 +5832,6 @@ async function submitRecovery(event) {
 async function enterApp() {
   const identity = await api('/api/admin/me');
   state.permissions = Array.isArray(identity.admin?.permissions) ? identity.admin.permissions : [];
-  state.userEmail = identity.admin?.email || '';
   state.defaultPassword = false;
 
   let contentPayload = null;
@@ -5900,12 +5894,10 @@ function applyPermissions() {
 
 async function changePassword(event) {
   event.preventDefault();
-  const current = $('current-password');
   const next = $('new-password');
   const confirmation = $('confirm-password');
   const button = $('password-submit');
 
-  const currentValue = current ? current.value : '';
   const nextValue = next ? next.value : '';
   const confirmationValue = confirmation ? confirmation.value : '';
 
@@ -5925,14 +5917,12 @@ async function changePassword(event) {
 
   try {
     const client = cloudClient();
-    if (!client || !state.userEmail) throw new Error('تعذر التحقق من جلسة الحساب.');
-    const { error: authError } = await client.auth.signInWithPassword({ email: state.userEmail, password: currentValue });
-    if (authError) throw new Error(authError.message || 'كلمة المرور الحالية غير صحيحة.');
+    if (!client) throw new Error('تعذر الاتصال بخدمة المصادقة.');
     const { error: updateError } = await client.auth.updateUser({ password: nextValue });
     if (updateError) throw new Error(updateError.message || 'تعذر تحديث كلمة المرور.');
     await client.auth.signOut({ scope: 'global' }).catch(() => {});
     clearDraft();
-    toast('تم تغيير كلمة المرور. سجّل الدخول من جديد.', 'success');
+    toast('تم تغيير كلمة المرور. سجّل الدخول بكلمة المرور الجديدة.', 'success');
     setTimeout(() => window.location.assign(withBase('/admin.html')), 800);
   } catch (error) {
     toast(error.message || 'تعذر تغيير كلمة المرور.', 'error');

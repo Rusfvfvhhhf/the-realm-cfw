@@ -10,6 +10,7 @@ Do not open a public issue for a vulnerability or exposed credential. Report pri
 - Only `public.site_content` is readable by `anon`; all private tables revoke direct access and have explicit deny policies.
 - Every administrative Edge Function operation verifies a Supabase Auth user and the specific permission required.
 - Supabase Auth signup is disabled, passwords require at least 8 characters, and management is limited to invited users.
+- Password changes require only a valid admin session: Supabase does not request the previous password or recent reauthentication; all sessions are revoked after a successful change.
 - Uploaded media is checked from actual bytes, limited to 5MB and bounded dimensions, stripped of EXIF/XMP/GPS, and stored only in `site-media`.
 - Decision links use HMAC-SHA256 with a Vault-held secret and expire after 14 days.
 - Only one conditional pending-to-decided transition may succeed per application.
@@ -24,7 +25,6 @@ Do not open a public issue for a vulnerability or exposed credential. Report pri
 3. Verify `config diff` has no unintended Auth changes and that signup is disabled.
 4. Run `npm test`, `npm run security:check`, and `npm run check:supabase` with a temporary service-role environment variable.
 5. Run `npm run publish:pages` only after the Supabase checks pass.
-6. Keep the previous GitHub Pages commit and the SQLite backup until the live smoke test is complete.
 
 ## Mandatory Regression Checks
 

@@ -93,7 +93,6 @@ const state = {
   applicationCounts: { total: 0, pending: 0 },
   openApplication: null,
   permissions: [],
-  userEmail: '',
   adminUsers: [],
   recoveryMode: false,
 };
@@ -3348,7 +3347,6 @@ async function submitRecovery(event) {
 async function enterApp() {
   const identity = await api('/api/admin/me');
   state.permissions = Array.isArray(identity.admin?.permissions) ? identity.admin.permissions : [];
-  state.userEmail = identity.admin?.email || '';
   state.defaultPassword = false;
 
   let contentPayload = null;
@@ -3411,12 +3409,10 @@ function applyPermissions() {
 
 async function changePassword(event) {
   event.preventDefault();
-  const current = $('current-password');
   const next = $('new-password');
   const confirmation = $('confirm-password');
   const button = $('password-submit');
 
-  const currentValue = current ? current.value : '';
   const nextValue = next ? next.value : '';
   const confirmationValue = confirmation ? confirmation.value : '';
 
@@ -3436,14 +3432,12 @@ async function changePassword(event) {
 
   try {
     const client = cloudClient();
-    if (!client || !state.userEmail) throw new Error('تعذر التحقق من جلسة الحساب.');
-    const { error: authError } = await client.auth.signInWithPassword({ email: state.userEmail, password: currentValue });
-    if (authError) throw new Error(authError.message || 'كلمة المرور الحالية غير صحيحة.');
+    if (!client) throw new Error('تعذر الاتصال بخدمة المصادقة.');
     const { error: updateError } = await client.auth.updateUser({ password: nextValue });
     if (updateError) throw new Error(updateError.message || 'تعذر تحديث كلمة المرور.');
     await client.auth.signOut({ scope: 'global' }).catch(() => {});
     clearDraft();
-    toast('تم تغيير كلمة المرور. سجّل الدخول من جديد.', 'success');
+    toast('تم تغيير كلمة المرور. سجّل الدخول بكلمة المرور الجديدة.', 'success');
     setTimeout(() => window.location.assign(withBase('/admin.html')), 800);
   } catch (error) {
     toast(error.message || 'تعذر تغيير كلمة المرور.', 'error');

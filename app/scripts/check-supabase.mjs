@@ -13,6 +13,7 @@ const password = 'TempRealm!' + randomUUID().slice(0, 12) + 'aA1';
 let userId = '';
 let uploadedName = '';
 let token = '';
+const newPassword = 'TempRealmNew!' + randomUUID().slice(0, 12) + 'aA1';
 let guestUserId = '';
 const guestEmail = 'realm-guest-' + Date.now() + '@example.invalid';
 const guestPassword = 'TempGuest!' + randomUUID().slice(0, 12) + 'aA1';
@@ -84,6 +85,28 @@ try {
   uploadedName = upload.fileName;
   if (!upload.url?.startsWith(url + '/storage/v1/object/public/site-media/uploads/')) throw new Error('upload URL failed');
 
+  await request('/auth/v1/user', {
+    method: 'PUT',
+    headers: { apikey: publishable, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password: newPassword }),
+  });
+  await request('/auth/v1/logout?scope=global', {
+    method: 'POST',
+    headers: { apikey: publishable, Authorization: 'Bearer ' + token },
+  });
+  const oldLogin = await fetch(url + '/auth/v1/token?grant_type=password', {
+    method: 'POST',
+    headers: { apikey: publishable, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+  });
+  if (oldLogin.ok) throw new Error('old password still works after password change');
+  const newLogin = await request('/auth/v1/token?grant_type=password', {
+    method: 'POST',
+    headers: { apikey: publishable, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password: newPassword }),
+  });
+  if (!newLogin.access_token) throw new Error('new password login failed');
+
   const guest = await request('/auth/v1/admin/users', {
     method: 'POST',
     headers: adminHeaders({ 'Content-Type': 'application/json' }),
@@ -100,7 +123,7 @@ try {
   });
   if (guestResponse.status !== 403) throw new Error('guest admin bypass detected: ' + guestResponse.status);
 
-  console.log(JSON.stringify({ ok: true, contentRevision: content.revision, applications: applications.counts.total, admins: users.items.length, upload: true }));
+  console.log(JSON.stringify({ ok: true, contentRevision: content.revision, applications: applications.counts.total, admins: users.items.length, upload: true, passwordChangeWithoutOldPassword: true }));
 } finally {
   if (uploadedName) {
     await fetch(url + '/storage/v1/object/site-media', {
