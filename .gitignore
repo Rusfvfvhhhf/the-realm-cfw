@@ -32,3 +32,9 @@ node_modules/
 
 # Local server console capture
 /app/*.tmp.log
+
+# Local Supabase/build secrets
+/app/.env
+/app/.env.*
+!/app/.env.example
+/app/supabase/.temp/

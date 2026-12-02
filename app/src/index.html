@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="base-path" content="__BASE_PATH__">
+    <meta name="supabase-url" content="__SUPABASE_URL__">
+    <meta name="supabase-publishable-key" content="__SUPABASE_PUBLISHABLE_KEY__">
     <meta name="description" content="سيرفر ذا ريلم (The Realm CFW) هو مجتمع متكامل ومطور بعناية، يهدف إلى تقديم تجربة حياة واقعية (Roleplay) فريدة من نوعها.">
     <meta name="theme-color" content="#0f172a">
     <title>The Realm Cfw</title>
@@ -222,8 +224,12 @@
                 <svg viewBox="0 0 24 24" focusable="false"><path d="M12 2.75a4.25 4.25 0 0 0-4.25 4.25V9H7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-.75V7A4.25 4.25 0 0 0 12 2.75Zm2.25 6.25h-4.5V7a2.25 2.25 0 1 1 4.5 0v2Z"/></svg>
             </div>
             <h2 id="admin-login-title">الدخول إلى لوحة التحكم</h2>
-            <p class="modal-subtitle">أدخل كلمة مرور الإدارة للمتابعة.</p>
+            <p class="modal-subtitle">سجّل الدخول بحساب الإدارة عبر Supabase.</p>
             <form id="admin-login-form">
+                <div class="form-group">
+                    <label for="admin-email">البريد الإلكتروني</label>
+                    <input id="admin-email" type="email" autocomplete="username" spellcheck="false" autocapitalize="off" required>
+                </div>
                 <div class="form-group">
                     <label for="admin-password">كلمة المرور</label>
                     <div class="password-field">
@@ -239,12 +245,14 @@
                 </div>
                 <p class="form-error" id="admin-login-error" role="alert" hidden></p>
                 <button type="submit" class="submit-btn" id="admin-login-submit">دخول</button>
+                <button type="button" class="link-button" id="admin-password-reset">نسيت كلمة المرور؟</button>
             </form>
         </div>
     </div>
 
     <!--__SITE_DATA__-->
 
+    <script src="vendor/supabase.js"></script>
     <script>//__SCRIPT__</script>
 </body>
 </html>

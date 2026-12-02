@@ -1,0 +1,14 @@
+drop policy if exists deny_private_direct_access on public.admin_users;
+create policy deny_private_direct_access on public.admin_users for all to anon, authenticated using (false) with check (false);
+drop policy if exists deny_private_direct_access on public.app_config;
+create policy deny_private_direct_access on public.app_config for all to anon, authenticated using (false) with check (false);
+drop policy if exists deny_private_direct_access on public.applications;
+create policy deny_private_direct_access on public.applications for all to anon, authenticated using (false) with check (false);
+drop policy if exists deny_private_direct_access on public.audit_log;
+create policy deny_private_direct_access on public.audit_log for all to anon, authenticated using (false) with check (false);
+drop policy if exists deny_private_direct_access on public.content_revisions;
+create policy deny_private_direct_access on public.content_revisions for all to anon, authenticated using (false) with check (false);
+drop policy if exists deny_private_direct_access on public.outbox_jobs;
+create policy deny_private_direct_access on public.outbox_jobs for all to anon, authenticated using (false) with check (false);
+drop policy if exists deny_private_direct_access on public.rate_limit_buckets;
+create policy deny_private_direct_access on public.rate_limit_buckets for all to anon, authenticated using (false) with check (false);

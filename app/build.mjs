@@ -10,6 +10,8 @@ const out = path.join(here, 'dist');
 const dataDir = path.join(here, 'data');
 
 const SKIP_ASSETS = new Set(['seed.json']);
+const SUPABASE_URL = String(process.env.SUPABASE_URL || '').trim();
+const SUPABASE_PUBLISHABLE_KEY = String(process.env.SUPABASE_PUBLISHABLE_KEY || '').trim();
 
 async function exists(target) {
   try {
@@ -66,7 +68,9 @@ async function buildPage({ template, styles, script, siteData }) {
   let page = pageTemplate
     .replace('/*__STYLES__*/', () => styles.trim())
     .replace('//__SCRIPT__', () => script.trim())
-    .replace(/__BASE_PATH__/g, '');
+    .replace(/__BASE_PATH__/g, '')
+    .replace(/__SUPABASE_URL__/g, () => SUPABASE_URL)
+    .replace(/__SUPABASE_PUBLISHABLE_KEY__/g, () => SUPABASE_PUBLISHABLE_KEY);
 
   if (page.includes('<!--__SITE_DATA__-->')) {
     const tag = '<template id="site-data">' + escapeForScript(siteData) + '</template>';
@@ -84,6 +88,9 @@ async function main() {
     'admin.css',
     'admin.js',
     'seed.json',
+    'decision.html',
+    'decision.css',
+    'decision.js',
   ];
   for (const file of required) {
     if (!(await exists(path.join(src, file)))) {
@@ -94,7 +101,7 @@ async function main() {
   await rm(out, { recursive: true, force: true });
   await mkdir(out, { recursive: true });
 
-  const [indexHtml, stylesRaw, fontsCss, mainJs, adminHtml, adminCssRaw, adminJs, snapshot] = await Promise.all([
+  const [indexHtml, stylesRaw, fontsCss, mainJs, adminHtml, adminCssRaw, adminJs, decisionHtml, decisionCssRaw, decisionJs, snapshot] = await Promise.all([
     readFile(path.join(src, 'index.html'), 'utf8'),
     readFile(path.join(src, 'styles.css'), 'utf8'),
     readFile(path.join(src, 'fonts.css'), 'utf8'),
@@ -102,11 +109,15 @@ async function main() {
     readFile(path.join(src, 'admin.html'), 'utf8'),
     readFile(path.join(src, 'admin.css'), 'utf8'),
     readFile(path.join(src, 'admin.js'), 'utf8'),
+    readFile(path.join(src, 'decision.html'), 'utf8'),
+    readFile(path.join(src, 'decision.css'), 'utf8'),
+    readFile(path.join(src, 'decision.js'), 'utf8'),
     loadSnapshot(),
   ]);
 
   const styles = stylesRaw.replace('/*__FONTS__*/', () => fontsCss.trim());
   const adminCss = adminCssRaw.replace('/*__FONTS__*/', () => fontsCss.trim());
+  const decisionCss = decisionCssRaw.replace('/*__FONTS__*/', () => fontsCss.trim());
 
   const publicPage = await buildPage({
     template: indexHtml,
@@ -120,12 +131,23 @@ async function main() {
     script: adminJs,
     siteData: '',
   });
+  const decisionPage = await buildPage({
+    template: decisionHtml,
+    styles: decisionCss,
+    script: decisionJs,
+    siteData: '',
+  });
 
   await writeFile(path.join(out, 'index.html'), publicPage, 'utf8');
   await writeFile(path.join(out, 'admin.html'), adminPage, 'utf8');
   await writeFile(path.join(out, '.nojekyll'), '', 'utf8');
+  await writeFile(path.join(out, 'decision.html'), decisionPage, 'utf8');
 
   const assets = await copyAssets(src, out);
+
+  const supabaseBundle = path.join(here, 'node_modules', '@supabase', 'supabase-js', 'dist', 'umd', 'supabase.js');
+  await mkdir(path.join(out, 'vendor'), { recursive: true });
+  await copyFile(supabaseBundle, path.join(out, 'vendor', 'supabase.js'));
 
   const uploadsDir = path.join(dataDir, 'uploads');
   let uploadCount = 0;
@@ -137,7 +159,8 @@ async function main() {
 
   console.log(
     'Built dist/index.html (' + (publicPage.length / 1024).toFixed(1) + ' KiB) و ' +
-    'dist/admin.html (' + (adminPage.length / 1024).toFixed(1) + ' KiB)'
+    'dist/admin.html (' + (adminPage.length / 1024).toFixed(1) + ' KiB)' +
+    ' و dist/decision.html (' + (decisionPage.length / 1024).toFixed(1) + ' KiB)'
   );
   console.log('Snapshot source: ' + snapshot.source + '؛ assets: ' + assets.length + '؛ uploads: ' + uploadCount);
 }

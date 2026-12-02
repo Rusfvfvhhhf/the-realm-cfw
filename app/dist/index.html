@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="base-path" content="">
+    <meta name="supabase-url" content="https://ptpwevfeppuzkpmojjqd.supabase.co">
+    <meta name="supabase-publishable-key" content="sb_publishable_GJlRDcNg2F_LzU8LJMWxOg_mS3mbMNj">
     <meta name="description" content="سيرفر ذا ريلم (The Realm CFW) هو مجتمع متكامل ومطور بعناية، يهدف إلى تقديم تجربة حياة واقعية (Roleplay) فريدة من نوعها.">
     <meta name="theme-color" content="#0f172a">
     <title>The Realm Cfw</title>
@@ -2177,7 +2179,10 @@ body.modal-open { overflow: hidden; }
     .info-grid {
         grid-template-columns: minmax(0, 1fr);
     }
-}</style>
+}
+
+.link-button { background: none; border: 0; color: var(--accent); font: inherit; font-weight: 700; cursor: pointer; padding: 8px 4px; }
+.link-button:hover { text-decoration: underline; }</style>
 </head>
 <body>
     <a class="skip-link" href="#main-content">تجاوز إلى المحتوى</a>
@@ -2376,8 +2381,12 @@ body.modal-open { overflow: hidden; }
                 <svg viewBox="0 0 24 24" focusable="false"><path d="M12 2.75a4.25 4.25 0 0 0-4.25 4.25V9H7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-.75V7A4.25 4.25 0 0 0 12 2.75Zm2.25 6.25h-4.5V7a2.25 2.25 0 1 1 4.5 0v2Z"/></svg>
             </div>
             <h2 id="admin-login-title">الدخول إلى لوحة التحكم</h2>
-            <p class="modal-subtitle">أدخل كلمة مرور الإدارة للمتابعة.</p>
+            <p class="modal-subtitle">سجّل الدخول بحساب الإدارة عبر Supabase.</p>
             <form id="admin-login-form">
+                <div class="form-group">
+                    <label for="admin-email">البريد الإلكتروني</label>
+                    <input id="admin-email" type="email" autocomplete="username" spellcheck="false" autocapitalize="off" required>
+                </div>
                 <div class="form-group">
                     <label for="admin-password">كلمة المرور</label>
                     <div class="password-field">
@@ -2393,17 +2402,37 @@ body.modal-open { overflow: hidden; }
                 </div>
                 <p class="form-error" id="admin-login-error" role="alert" hidden></p>
                 <button type="submit" class="submit-btn" id="admin-login-submit">دخول</button>
+                <button type="button" class="link-button" id="admin-password-reset">نسيت كلمة المرور؟</button>
             </form>
         </div>
     </div>
 
-    <template id="site-data">{"general":{"siteName":"The Realm Cfw","description":"سيرفر ذا ريلم (The Realm CFW) هو مجتمع متكامل ومطور بعناية، يهدف إلى تقديم تجربة حياة واقعية (Roleplay) فريدة من نوعها ومختلفة عن المألوف. نركز في ذا ريلم على أعلى معايير الاحترافية، العدالة، والانضباط لبناء مجتمع مترابط وممتع يرحب بجميع اللاعبين ويحترم أوقاتهم وإبداعهم في تقمص الأدوار.","discordUrl":"https://discord.com/invite/re-1","logoUrl":"/uploads/d43218de-7962-43b3-a302-c317b183a9c2.webp","bannerUrl":"/uploads/847d04ec-6fe5-4b36-bb12-6e9e540c1e55.jpg"},"sections":{"items":[{"id":"home","kind":"builtin","label":"الرئيسية","visible":true,"banner":{"imageUrl":"/uploads/847d04ec-6fe5-4b36-bb12-6e9e540c1e55.jpg","height":"tall","overlay":45,"position":"center","showTitle":true}},{"id":"rules","kind":"builtin","label":"القوانين","visible":true,"banner":{"imageUrl":"/uploads/0c4933ba-fcf5-47b3-911b-256bf5f93a2e.jpg","height":"medium","overlay":45,"position":"center","showTitle":true}},{"id":"store","kind":"builtin","label":"المتجر","visible":true,"banner":{"imageUrl":"/uploads/3fc6a8c0-f070-4c32-8059-67ea0bed728b.jpg","height":"medium","overlay":45,"position":"center","showTitle":true}},{"id":"jobs","kind":"builtin","label":"تقديم وظائف","visible":true,"banner":{"imageUrl":"/uploads/dcf7d3a7-9e93-49fc-a374-def6fdf36777.jpg","height":"medium","overlay":45,"position":"center","showTitle":true}},{"id":"servers","kind":"builtin","label":"السيرفرات","visible":true,"banner":{"imageUrl":"/uploads/8f539f1c-6a50-4c36-90db-058e1d06cb13.jpg","height":"medium","overlay":45,"position":"center","showTitle":true}},{"id":"members","kind":"builtin","label":"المؤسسين","visible":true,"banner":{"imageUrl":"/uploads/a863f743-1db6-45ff-8215-60902bcc1eb0.jpg","height":"medium","overlay":45,"position":"center","showTitle":true}},{"id":"activation","kind":"builtin","label":"التفعيل","visible":true,"banner":{"imageUrl":"/uploads/76943088-e9b8-4acf-8818-d336e7e434b8.jpg","height":"medium","overlay":45,"position":"center","showTitle":true}}]},"rulesGroups":[{"id":"group-main","title":"قوانين السيرفر","description":"","categories":[{"id":"rule-nlr","title":"قوانين الحياة الجديدة - NLR","laws":[{"id":"law-nlr-1","text":"عند سقوط شخصيتك فاقدة للوعي لا تملك القدرة على الكلام أو الحركة أو استخدام أي معلومات. إذا أنقذك مسعف تستعيد الأحداث، أما الإبرة في عيادة خاصة فتمسح ذاكرتك من كل ما وقع، بما فيه العداوات."}]},{"id":"rule-powergaming","title":"الباور جيمنج - PowerGaming","laws":[{"id":"law-powergaming-1","text":"استخدام وسائل غير موجودة في العالم للحصول على ميزة، أو التصرف بما يخرج عن المنطق والواقعية. كل موقف يمنح شخصيتك قدرة لا تملكها يُحسب باور جيمنج."}]},{"id":"rule-nvl","title":"الخوف على الحياة - NVL","laws":[{"id":"law-nvl-1","text":"الخوف على حياتك أساس كل موقف خطير. عندما تهددك أداة أو سلاح يجب أن تتصرف كشخص يخاف على نفسه، لا كشخص واثق بأنه لا يُهزم."}]},{"id":"rule-metagaming","title":"الميتا جيمنج Metagaming","laws":[{"id":"law-metagaming-1","text":"أي معلومة تصل إليك من خارج المدينة — بث، ديسكورد، مقطع فيديو — لا يعرفها شخصيتك. استخدامها في اللعب مخالفة مباشرة."}]},{"id":"rule-rdm","title":"القتل العشوائي - RDM","laws":[{"id":"law-rdm-1","text":"قتل شخص دون سبب أو تهديد أو عداوة قائمة ممنوع تماماً، ويسقط حقك في اللعب داخل المدينة إلى أن تنظر الإدارة في الواقعة."}]},{"id":"rule-life","title":"قانون تقدير الحياة - The Realm Cfw","laws":[{"id":"law-life-1","text":"احفظ حياتك وحياة الآخرين، ولا تتهور. لا تقاوم من يحمل سلاحاً وأنت أعزل، وحاور قبل أن تضع حياة أحد على المحك. حق الدفاع عن النفس يبقى مشروعاً عند الضرورة القصوى."}]},{"id":"rule-general-terms","title":"القوانين العامة والشروط: شروط عامة","laws":[{"id":"law-gt-1","text":"العمر المسموح 13 سنة فما فوق."},{"id":"law-gt-2","text":"الاسم بالعربية فقط، دون رموز أو تشكيل أو أسماء مشاهير."},{"id":"law-gt-3","text":"شخصيتان كحد أقصى، والدخول من جهازك الشخصي."},{"id":"law-gt-4","text":"الشخصيات الإضافية تُشترى من المتجر فقط."}]},{"id":"rule-general-play","title":"القوانين العامة والشروط: اللعب والبث","laws":[{"id":"law-gp-1","text":"ممنوع ستريم سنايب أو متابعة بث أثناء اللعب."},{"id":"law-gp-2","text":"التواصل الخارجي مع لاعبين أثناء اللعب ممنوع."},{"id":"law-gp-3","text":"ممنوع الاعتداء على البوتات، فهي مواطنون."},{"id":"law-gp-4","text":"لا تعويض عن خسارة الأموال أو الأغراض بسبب التحلل أو المستشفى."}]},{"id":"rule-general-behavior","title":"القوانين العامة والشروط: السلوك","laws":[{"id":"law-gb-1","text":"القذف والشتم والطائفية والسياسة والدين ممنوع (باند نهائي)."},{"id":"law-gb-2","text":"مشاركة حساباتك أو معلوماتك الشخصية مخالفة نهائية."},{"id":"law-gb-3","text":"ممنوع استغلال خدمات الجوال للخطف أو القتل."},{"id":"law-gb-4","text":"التحويلات الكبيرة تتطلب معرفة رول بلاي لا تقل عن أسبوع."}]},{"id":"rule-driving","title":"قوانين القيادة","laws":[{"id":"law-dr-1","text":"القيادة واقعية دائماً:"},{"id":"law-dr-2","text":"لا سرعة مفرطة بدون سبب."},{"id":"law-dr-3","text":"لا قطع إشارات عشوائي."},{"id":"law-dr-4","text":"لا تهور على الأرصفة أو الجسور."},{"id":"law-dr-5","text":"ممنوع رفع الدباب والنط من العوائق."},{"id":"law-dr-6","text":"المخالفة = تحذير باور جيمنج أو باند."}]},{"id":"rule-warns","title":"نظام الوورنات (التحذيرات)","laws":[{"id":"law-wa-1","text":"الوورنات ليست العقوبة الوحيدة، فبعض المخالفات مستثناة منها:"},{"id":"law-wa-2","text":"1 وورن — بدون إجراء."},{"id":"law-wa-3","text":"2 وورن — باند 12 ساعة."},{"id":"law-wa-4","text":"3 وورن — بدون إجراء."},{"id":"law-wa-5","text":"4 وورن — باند 24 ساعة."},{"id":"law-wa-6","text":"6 وورن — باند 3 أيام."},{"id":"law-wa-7","text":"8 وورن — باند 7 أيام."},{"id":"law-wa-8","text":"10 وورن — باند 10 أيام."},{"id":"law-wa-9","text":"12 وورن — باند أسبوعين."},{"id":"law-wa-10","text":"14 وورن — باند 3 أسابيع."},{"id":"law-wa-11","text":"15 وورن — باند 3 أشهر أو نهائي."}]},{"id":"rule-police-stop","title":"قوانين الشرطة: إيقاف الخدمات والمداهمات","laws":[{"id":"law-ps-1","text":"إيقاف الخدمات والمداهمة بأمر من المحكمة فقط."},{"id":"law-ps-2","text":"مسؤول الحالة يتحمل مسؤولية أفراده في أي مخالفة."},{"id":"law-ps-3","text":"لا يُخرج العسكري سلاحه قبل أن يُخرج المجرم سلاحه."},{"id":"law-ps-4","text":"استخدام نفس فئة السلاح المستخدم، إلا بأمر قيادة."},{"id":"law-ps-5","text":"التمييز في التعامل يحوّل الواقعة إلى مراجعة رقابية."}]},{"id":"rule-police-conduct","title":"قوانين الشرطة: سلوك رجل الأمن","laws":[{"id":"law-pc-1","text":"التهذيب واللباقة مع المواطنين والزملاء، وضبط الأعصاب مهما بلغ الضغط."},{"id":"law-pc-2","text":"لا فساد ولا تمرد: كل عمل مخالف يُبلّغ عنه وتُتخذ بحقه إجراءات تأديبية قد تصل إلى إنهاء الخدمة."}]}]},{"id":"8cbb1882-55ce-42b0-a5e1-3feff7ce99f9","title":"قوانين الرول بلاي","description":"","categories":[]}],"store":[],"servers":[],"founders":[{"id":"founder-naif","name":"ابو نايف","role":"الاونر شيب و مبرمج الماب","discordUsername":"","avatarUrl":"/uploads/90b6bfe1-6754-4e16-98bb-ce31a2ddaf90.png"},{"id":"founder-khaled","name":"خالد الهاجري","role":"اونر و مسؤول عن سيرفر و مشرف الادارة و الرقابة","discordUsername":".c4a7.","avatarUrl":"/avatar.svg"},{"id":"founder-ahmed","name":"احمد","role":"فاوندر نائب الهاجري في مسؤولية السيرفر و مسؤول الادارة","discordUsername":"","avatarUrl":"/avatar.svg"}],"activation":{"defaultUrl":"","form":{"title":"طلب التفعيل","note":"","parts":[{"id":"part-identity","title":"الجزء الأول: معلومات الشخصية","note":"","questions":[{"id":"q-email","label":"بريدك الإلكتروني؟","type":"email","required":true,"placeholder":"name@example.com","help":"نرسل عليه نتيجة طلبك، ولن يظهر لأحد."},{"id":"q-discord","label":"اكتب ايدي حسابك (ID) في ديسكورد؟","type":"text","required":true,"placeholder":"مثال: 14243769353450333060","help":""},{"id":"q-roblox","label":"اكتب يوزرك في روبلوكس؟","type":"text","required":true,"placeholder":"","help":""},{"id":"q-real","label":"شرفنا باسمك وعمرك الحقيقيين؟","type":"text","required":true,"placeholder":"","help":""},{"id":"q-char","label":"اسم الشخصية الأول والأخير، تاريخ ميلادها، ولغتها؟","type":"text","required":true,"placeholder":"","help":""},{"id":"q-story","label":"ما قصة الشخصية؟ (من 5 إلى 10 أسطر)","type":"textarea","required":true,"placeholder":"","help":"يوجد تعريف بطريقة الكتابة في الديسكورد، راجعه قبل كتابة القصة."},{"id":"q-pros","label":"ما إيجابيات وسلبيات الشخصية من القصة؟","type":"textarea","required":true,"placeholder":"","help":""},{"id":"q-exp","label":"هل لديك خبرة سابقة في تقمص الشخصيات؟ اكتب عنها","type":"textarea","required":true,"placeholder":"","help":""},{"id":"q-reason","label":"ما سبب رغبتك في دخول المدينة؟","type":"textarea","required":true,"placeholder":"","help":""}]},{"id":"part-scenarios","title":"الجزء الثاني: كيف ستتصرف شخصيتك؟","note":"اربط تصرفاتك بالمواقف التالية بشخصيتك. عدم تطابق التصرفات مع بيانات الجزء الأول يقلل فرص القبول.","questions":[{"id":"q-s1","label":"خطفت شخصاً ذا سلطة إجرامية في المدينة أثناء سطو مسلح، ماذا تفعل؟","type":"textarea","required":true,"placeholder":"","help":""},{"id":"q-s2","label":"وجدت سيارة مركونة في زقاق وفيها شحنة مشبوهة، ماذا تفعل؟","type":"textarea","required":true,"placeholder":"","help":""},{"id":"q-s3","label":"شخص يسحب سلاحه خلفك أثناء إصلاح سيارتك ويطلب مفاتيحك، ماذا تقول وتفعل؟","type":"textarea","required":true,"placeholder":"","help":""},{"id":"q-s4","label":"سائق أجرة، وصلك طلبان: الأول لحي فاره بمبلغ 13$، والثاني إلى حي مشبوه جنوب المدينة. ماذا تختار ولماذا؟","type":"textarea","required":true,"placeholder":"","help":""}]}]},"buttons":[]},"customization":{"colors":{"primary":"#c1121f","accent":"#f2b705","background":"#0f172a","card":"#1e0f26","text":"#f8fafc","border":"#c1121f"},"fontSize":"medium","texts":{"heroButton":"سيرفر الديسكورد","rulesTitle":"قوانين السيرفر","rulesDesc":"","storeTitle":"المتجر","storeDesc":"","serversTitle":"السيرفرات","serversDesc":"اختر السيرفر المناسب وانضم إلى المدينة.","foundersTitle":"المؤسسين","foundersDesc":"","footerText":"جميع الحقوق محفوظة لمجتمع The Realm cfw."},"typography":{"globals":{}}}}</template>
+    <template id="site-data">{"general":{"siteName":"The Realm Cfw","description":"سيرفر ذا ريلم (The Realm CFW) هو مجتمع متكامل ومطور بعناية، يهدف إلى تقديم تجربة حياة واقعية (Roleplay) فريدة من نوعها ومختلفة عن المألوف. نركز في ذا ريلم على أعلى معايير الاحترافية، العدالة، والانضباط لبناء مجتمع مترابط وممتع يرحب بجميع اللاعبين ويحترم أوقاتهم وإبداعهم في تقمص الأدوار.","discordUrl":"https://discord.com/invite/re-1","logoUrl":"/uploads/d43218de-7962-43b3-a302-c317b183a9c2.webp","bannerUrl":"/uploads/847d04ec-6fe5-4b36-bb12-6e9e540c1e55.jpg"},"sections":{"items":[{"id":"home","kind":"builtin","label":"الرئيسية","visible":true,"banner":{"imageUrl":"/uploads/847d04ec-6fe5-4b36-bb12-6e9e540c1e55.jpg","height":"tall","overlay":45,"position":"center","showTitle":true}},{"id":"rules","kind":"builtin","label":"القوانين","visible":true,"banner":{"imageUrl":"/uploads/0c4933ba-fcf5-47b3-911b-256bf5f93a2e.jpg","height":"medium","overlay":45,"position":"center","showTitle":true}},{"id":"store","kind":"builtin","label":"المتجر","visible":true,"banner":{"imageUrl":"/uploads/3fc6a8c0-f070-4c32-8059-67ea0bed728b.jpg","height":"medium","overlay":45,"position":"center","showTitle":true}},{"id":"jobs","kind":"builtin","label":"تقديم وظائف","visible":false,"banner":{"imageUrl":"/uploads/dcf7d3a7-9e93-49fc-a374-def6fdf36777.jpg","height":"medium","overlay":45,"position":"center","showTitle":true}},{"id":"servers","kind":"builtin","label":"السيرفرات","visible":true,"banner":{"imageUrl":"/uploads/8f539f1c-6a50-4c36-90db-058e1d06cb13.jpg","height":"medium","overlay":45,"position":"center","showTitle":true}},{"id":"members","kind":"builtin","label":"المؤسسين","visible":false,"banner":{"imageUrl":"/uploads/a863f743-1db6-45ff-8215-60902bcc1eb0.jpg","height":"medium","overlay":45,"position":"center","showTitle":true}},{"id":"activation","kind":"builtin","label":"التفعيل","visible":false,"banner":{"imageUrl":"/uploads/76943088-e9b8-4acf-8818-d336e7e434b8.jpg","height":"medium","overlay":45,"position":"center","showTitle":true}}]},"rulesGroups":[{"id":"group-main","title":"قوانين السيرفر","description":"","categories":[{"id":"rule-nlr","title":"قوانين الحياة الجديدة - NLR","laws":[{"id":"law-nlr-1","text":"عند سقوط شخصيتك فاقدة للوعي لا تملك القدرة على الكلام أو الحركة أو استخدام أي معلومات. إذا أنقذك مسعف تستعيد الأحداث، أما الإبرة في عيادة خاصة فتمسح ذاكرتك من كل ما وقع، بما فيه العداوات."}]},{"id":"rule-powergaming","title":"الباور جيمنج - PowerGaming","laws":[{"id":"law-powergaming-1","text":"استخدام وسائل غير موجودة في العالم للحصول على ميزة، أو التصرف بما يخرج عن المنطق والواقعية. كل موقف يمنح شخصيتك قدرة لا تملكها يُحسب باور جيمنج."}]},{"id":"rule-nvl","title":"الخوف على الحياة - NVL","laws":[{"id":"law-nvl-1","text":"الخوف على حياتك أساس كل موقف خطير. عندما تهددك أداة أو سلاح يجب أن تتصرف كشخص يخاف على نفسه، لا كشخص واثق بأنه لا يُهزم."}]},{"id":"rule-metagaming","title":"الميتا جيمنج Metagaming","laws":[{"id":"law-metagaming-1","text":"أي معلومة تصل إليك من خارج المدينة — بث، ديسكورد، مقطع فيديو — لا يعرفها شخصيتك. استخدامها في اللعب مخالفة مباشرة."}]},{"id":"rule-rdm","title":"القتل العشوائي - RDM","laws":[{"id":"law-rdm-1","text":"قتل شخص دون سبب أو تهديد أو عداوة قائمة ممنوع تماماً، ويسقط حقك في اللعب داخل المدينة إلى أن تنظر الإدارة في الواقعة."}]},{"id":"rule-life","title":"قانون تقدير الحياة - The Realm Cfw","laws":[{"id":"law-life-1","text":"احفظ حياتك وحياة الآخرين، ولا تتهور. لا تقاوم من يحمل سلاحاً وأنت أعزل، وحاور قبل أن تضع حياة أحد على المحك. حق الدفاع عن النفس يبقى مشروعاً عند الضرورة القصوى."}]},{"id":"rule-general-terms","title":"القوانين العامة والشروط: شروط عامة","laws":[{"id":"law-gt-1","text":"العمر المسموح 13 سنة فما فوق."},{"id":"law-gt-2","text":"الاسم بالعربية فقط، دون رموز أو تشكيل أو أسماء مشاهير."},{"id":"law-gt-3","text":"شخصيتان كحد أقصى، والدخول من جهازك الشخصي."},{"id":"law-gt-4","text":"الشخصيات الإضافية تُشترى من المتجر فقط."}]},{"id":"rule-general-play","title":"القوانين العامة والشروط: اللعب والبث","laws":[{"id":"law-gp-1","text":"ممنوع ستريم سنايب أو متابعة بث أثناء اللعب."},{"id":"law-gp-2","text":"التواصل الخارجي مع لاعبين أثناء اللعب ممنوع."},{"id":"law-gp-3","text":"ممنوع الاعتداء على البوتات، فهي مواطنون."},{"id":"law-gp-4","text":"لا تعويض عن خسارة الأموال أو الأغراض بسبب التحلل أو المستشفى."}]},{"id":"rule-general-behavior","title":"القوانين العامة والشروط: السلوك","laws":[{"id":"law-gb-1","text":"القذف والشتم والطائفية والسياسة والدين ممنوع (باند نهائي)."},{"id":"law-gb-2","text":"مشاركة حساباتك أو معلوماتك الشخصية مخالفة نهائية."},{"id":"law-gb-3","text":"ممنوع استغلال خدمات الجوال للخطف أو القتل."},{"id":"law-gb-4","text":"التحويلات الكبيرة تتطلب معرفة رول بلاي لا تقل عن أسبوع."}]},{"id":"rule-driving","title":"قوانين القيادة","laws":[{"id":"law-dr-1","text":"القيادة واقعية دائماً:"},{"id":"law-dr-2","text":"لا سرعة مفرطة بدون سبب."},{"id":"law-dr-3","text":"لا قطع إشارات عشوائي."},{"id":"law-dr-4","text":"لا تهور على الأرصفة أو الجسور."},{"id":"law-dr-5","text":"ممنوع رفع الدباب والنط من العوائق."},{"id":"law-dr-6","text":"المخالفة = تحذير باور جيمنج أو باند."}]},{"id":"rule-warns","title":"نظام الوورنات (التحذيرات)","laws":[{"id":"law-wa-1","text":"الوورنات ليست العقوبة الوحيدة، فبعض المخالفات مستثناة منها:"},{"id":"law-wa-2","text":"1 وورن — بدون إجراء."},{"id":"law-wa-3","text":"2 وورن — باند 12 ساعة."},{"id":"law-wa-4","text":"3 وورن — بدون إجراء."},{"id":"law-wa-5","text":"4 وورن — باند 24 ساعة."},{"id":"law-wa-6","text":"6 وورن — باند 3 أيام."},{"id":"law-wa-7","text":"8 وورن — باند 7 أيام."},{"id":"law-wa-8","text":"10 وورن — باند 10 أيام."},{"id":"law-wa-9","text":"12 وورن — باند أسبوعين."},{"id":"law-wa-10","text":"14 وورن — باند 3 أسابيع."},{"id":"law-wa-11","text":"15 وورن — باند 3 أشهر أو نهائي."}]},{"id":"rule-police-stop","title":"قوانين الشرطة: إيقاف الخدمات والمداهمات","laws":[{"id":"law-ps-1","text":"إيقاف الخدمات والمداهمة بأمر من المحكمة فقط."},{"id":"law-ps-2","text":"مسؤول الحالة يتحمل مسؤولية أفراده في أي مخالفة."},{"id":"law-ps-3","text":"لا يُخرج العسكري سلاحه قبل أن يُخرج المجرم سلاحه."},{"id":"law-ps-4","text":"استخدام نفس فئة السلاح المستخدم، إلا بأمر قيادة."},{"id":"law-ps-5","text":"التمييز في التعامل يحوّل الواقعة إلى مراجعة رقابية."}]},{"id":"rule-police-conduct","title":"قوانين الشرطة: سلوك رجل الأمن","laws":[{"id":"law-pc-1","text":"التهذيب واللباقة مع المواطنين والزملاء، وضبط الأعصاب مهما بلغ الضغط."},{"id":"law-pc-2","text":"لا فساد ولا تمرد: كل عمل مخالف يُبلّغ عنه وتُتخذ بحقه إجراءات تأديبية قد تصل إلى إنهاء الخدمة."}]}]},{"id":"8cbb1882-55ce-42b0-a5e1-3feff7ce99f9","title":"قوانين الرول بلاي","description":"","categories":[]}],"store":[],"servers":[],"founders":[{"id":"founder-naif","name":"ابو نايف","role":"الاونر شيب و مبرمج الماب","discordUsername":"","avatarUrl":"/uploads/90b6bfe1-6754-4e16-98bb-ce31a2ddaf90.png"},{"id":"founder-khaled","name":"خالد الهاجري","role":"اونر و مسؤول عن سيرفر و مشرف الادارة و الرقابة","discordUsername":".c4a7.","avatarUrl":"/avatar.svg"},{"id":"founder-ahmed","name":"احمد","role":"فاوندر نائب الهاجري في مسؤولية السيرفر و مسؤول الادارة","discordUsername":"","avatarUrl":"/avatar.svg"}],"activation":{"defaultUrl":"","form":{"title":"طلب التفعيل","note":"","parts":[{"id":"part-identity","title":"الجزء الأول: معلومات الشخصية","note":"","questions":[{"id":"q-email","label":"بريدك الإلكتروني؟","type":"email","required":true,"placeholder":"name@example.com","help":"نرسل عليه نتيجة طلبك، ولن يظهر لأحد."},{"id":"q-discord","label":"اكتب ايدي حسابك (ID) في ديسكورد؟","type":"text","required":true,"placeholder":"مثال: 14243769353450333060","help":""},{"id":"q-roblox","label":"اكتب يوزرك في روبلوكس؟","type":"text","required":true,"placeholder":"","help":""},{"id":"q-real","label":"شرفنا باسمك وعمرك الحقيقيين؟","type":"text","required":true,"placeholder":"","help":""},{"id":"q-char","label":"اسم الشخصية الأول والأخير، تاريخ ميلادها، ولغتها؟","type":"text","required":true,"placeholder":"","help":""},{"id":"q-story","label":"ما قصة الشخصية؟ (من 5 إلى 10 أسطر)","type":"textarea","required":true,"placeholder":"","help":"يوجد تعريف بطريقة الكتابة في الديسكورد، راجعه قبل كتابة القصة."},{"id":"q-pros","label":"ما إيجابيات وسلبيات الشخصية من القصة؟","type":"textarea","required":true,"placeholder":"","help":""},{"id":"q-exp","label":"هل لديك خبرة سابقة في تقمص الشخصيات؟ اكتب عنها","type":"textarea","required":true,"placeholder":"","help":""},{"id":"q-reason","label":"ما سبب رغبتك في دخول المدينة؟","type":"textarea","required":true,"placeholder":"","help":""}]},{"id":"part-scenarios","title":"الجزء الثاني: كيف ستتصرف شخصيتك؟","note":"اربط تصرفاتك بالمواقف التالية بشخصيتك. عدم تطابق التصرفات مع بيانات الجزء الأول يقلل فرص القبول.","questions":[{"id":"q-s1","label":"خطفت شخصاً ذا سلطة إجرامية في المدينة أثناء سطو مسلح، ماذا تفعل؟","type":"textarea","required":true,"placeholder":"","help":""},{"id":"q-s2","label":"وجدت سيارة مركونة في زقاق وفيها شحنة مشبوهة، ماذا تفعل؟","type":"textarea","required":true,"placeholder":"","help":""},{"id":"q-s3","label":"شخص يسحب سلاحه خلفك أثناء إصلاح سيارتك ويطلب مفاتيحك، ماذا تقول وتفعل؟","type":"textarea","required":true,"placeholder":"","help":""},{"id":"q-s4","label":"سائق أجرة، وصلك طلبان: الأول لحي فاره بمبلغ 13$، والثاني إلى حي مشبوه جنوب المدينة. ماذا تختار ولماذا؟","type":"textarea","required":true,"placeholder":"","help":""}]}]},"buttons":[]},"customization":{"colors":{"primary":"#c1121f","accent":"#f2b705","background":"#0f172a","card":"#1e0f26","text":"#f8fafc","border":"#c1121f"},"fontSize":"medium","texts":{"heroButton":"سيرفر الديسكورد","rulesTitle":"قوانين السيرفر","rulesDesc":"","storeTitle":"المتجر","storeDesc":"","serversTitle":"السيرفرات","serversDesc":"اختر السيرفر المناسب وانضم إلى المدينة.","foundersTitle":"المؤسسين","foundersDesc":"","footerText":"جميع الحقوق محفوظة لمجتمع The Realm cfw."},"typography":{"globals":{}}}}</template>
 
+    <script src="vendor/supabase.js"></script>
     <script>/* The Realm Cfw — public site renderer.
    Content is served by the admin backend (or embedded as a build snapshot). */
 
 const BASE_PATH = (document.querySelector('meta[name="base-path"]')?.content || '').replace(/\/$/, '');
 const withBase = (value) => (value ? BASE_PATH + value : value);
+const SUPABASE_URL = (document.querySelector('meta[name="supabase-url"]')?.content || '').trim();
+const SUPABASE_KEY = (document.querySelector('meta[name="supabase-publishable-key"]')?.content || '').trim();
+
+let supabaseClient = null;
+
+function cloudClient() {
+  if (!SUPABASE_URL || !SUPABASE_KEY || !window.supabase) return null;
+  if (!supabaseClient) {
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+    });
+  }
+  return supabaseClient;
+}
+
+function cloudFunction(name) {
+  return SUPABASE_URL.replace(/\/+$/, '') + '/functions/v1/' + name;
+}
 
 const FONT_STACKS = {
   Cairo: "'Cairo', sans-serif",
@@ -3783,7 +3812,7 @@ function openLoginModal() {
   if (!modal) return;
   modal.hidden = false;
   document.body.classList.add('modal-open');
-  const input = byId('admin-password');
+  const input = byId('admin-email');
   const error = byId('admin-login-error');
   if (error) error.hidden = true;
   hidePassword(input);
@@ -3803,16 +3832,13 @@ function closeLoginModal() {
 
 async function checkSession() {
   try {
-    const response = await fetch(withBase('/api/admin/session'), {
-      credentials: 'same-origin',
-      headers: { Accept: 'application/json' },
-    });
-    if (!response.ok) {
-      state.sessionChecked = true;
+    const client = cloudClient();
+    if (!client) {
+      state.authenticated = false;
       return;
     }
-    const data = await response.json();
-    state.authenticated = Boolean(data.authenticated);
+    const { data } = await client.auth.getSession();
+    state.authenticated = Boolean(data.session);
   } catch {
     state.authenticated = false;
   } finally {
@@ -3841,13 +3867,23 @@ function setupAdminEntry() {
   if (form) {
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      const input = byId('admin-password');
+      const emailInput = byId('admin-email');
+      const passwordInput = byId('admin-password');
       const error = byId('admin-login-error');
       const submit = byId('admin-login-submit');
-      const password = input ? input.value : '';
-      if (!password) {
+      const email = emailInput ? emailInput.value.trim() : '';
+      const password = passwordInput ? passwordInput.value : '';
+      const client = cloudClient();
+      if (!client) {
         if (error) {
-          error.textContent = 'أدخل كلمة المرور أولاً.';
+          error.textContent = 'إعداد Supabase غير متوفر في هذه النسخة. أعد بناء الموقع بالإعدادات المطلوبة.';
+          error.hidden = false;
+        }
+        return;
+      }
+      if (!email || !password) {
+        if (error) {
+          error.textContent = 'أدخل البريد وكلمة المرور أولاً.';
           error.hidden = false;
         }
         return;
@@ -3860,33 +3896,23 @@ function setupAdminEntry() {
       }
 
       try {
-        const response = await fetch(withBase('/api/admin/login'), {
-          method: 'POST',
-          credentials: 'same-origin',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-CSRF': '1',
-          },
-          body: JSON.stringify({ password }),
-        });
-        const data = await response.json().catch(() => ({}));
-        if (response.ok) {
+        const { error: authError } = await client.auth.signInWithPassword({ email, password });
+        if (!authError) {
+          state.authenticated = true;
           window.location.assign(withBase('/admin'));
           return;
         }
         if (error) {
-          error.textContent = response.status === 429
-            ? 'محاولات كثيرة. انتظر قليلاً ثم حاول مجدداً.'
-            : (data.message || 'كلمة المرور غير صحيحة.');
+          error.textContent = authError.message || 'تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور.';
           error.hidden = false;
         }
-        if (input) {
-          input.value = '';
-          input.focus();
+        if (passwordInput) {
+          passwordInput.value = '';
+          passwordInput.focus();
         }
       } catch {
         if (error) {
-          error.textContent = 'تعذر الاتصال بالخادم. لوحة التحكم تتطلب تشغيل الخادم.';
+          error.textContent = 'تعذر الاتصال بـ Supabase. تحقق من اتصالك ثم حاول مجدداً.';
           error.hidden = false;
         }
       } finally {
@@ -3898,6 +3924,30 @@ function setupAdminEntry() {
     });
   }
 
+  const reset = byId('admin-password-reset');
+  if (reset) {
+    reset.addEventListener('click', async () => {
+      const emailInput = byId('admin-email');
+      const error = byId('admin-login-error');
+      const email = emailInput ? emailInput.value.trim() : '';
+      if (!email) {
+        if (error) {
+          error.textContent = 'أدخل بريد الإدارة أولاً لإرسال رابط الاستعادة.';
+          error.hidden = false;
+        }
+        return;
+      }
+      const client = cloudClient();
+      if (!client) return;
+      const { error: resetError } = await client.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + withBase('/admin.html'),
+      });
+      if (error) {
+        error.textContent = resetError ? resetError.message : 'أُرسل رابط الاستعادة إلى البريد.';
+        error.hidden = false;
+      }
+    });
+  }
   const close = byId('admin-login-close');
   if (close) close.addEventListener('click', closeLoginModal);
 
@@ -3964,10 +4014,14 @@ async function submitActivation(event) {
   setSubmitLoading(button, true);
 
   try {
-    const response = await fetch(withBase('/api/activation'), {
+    const response = await fetch(cloudFunction('realm-activation'), {
       method: 'POST',
-      credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json', 'X-CSRF': '1', Accept: 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        apikey: SUPABASE_KEY,
+        Authorization: 'Bearer ' + SUPABASE_KEY,
+      },
       body: JSON.stringify({ answers }),
     });
     let data = null;
@@ -3996,7 +4050,7 @@ async function submitActivation(event) {
     showSection('home');
     showToast('تم إرسال طلب التفعيل، سيتم مراجعته من الإدارة وسيصلك بريد بالنتيجة.');
   } catch {
-    showToast('تعذر الاتصال بالخادم. تأكد من اتصالك ثم أعد المحاولة.');
+    showToast('تعذر الاتصال بخدمة التفعيل. تأكد من اتصالك ثم أعد المحاولة.');
   } finally {
     setSubmitLoading(button, false);
   }
@@ -4079,31 +4133,35 @@ function setupNavigation() {
 }
 
 async function loadSite() {
+  let embedded = null;
   const dataEl = byId('site-data');
   if (dataEl) {
     try {
       const raw = dataEl.content ? dataEl.content.textContent : dataEl.textContent;
       const parsed = JSON.parse(raw || 'null');
-      const content = parsed && parsed.content ? parsed.content : parsed;
-      if (content && content.general) {
-        renderSite(content);
-        return;
-      }
+      embedded = parsed && parsed.content ? parsed.content : parsed;
+      if (embedded && embedded.general) renderSite(embedded);
     } catch {
-      /* fall through to network */
+      embedded = null;
     }
   }
 
+  const client = cloudClient();
+  if (!client) {
+    if (!embedded) showToast('تعذر تحميل بيانات الموقع. لم تُضبط إعدادات Supabase.');
+    return;
+  }
+
   try {
-    const response = await fetch(withBase('/api/site'), {
-      credentials: 'same-origin',
-      headers: { Accept: 'application/json' },
-    });
-    if (!response.ok) throw new Error('bad status');
-    const data = await response.json();
-    renderSite(data.content || data);
+    const { data, error } = await client
+      .from('site_content')
+      .select('content,revision,updated_at')
+      .eq('id', 1)
+      .single();
+    if (error) throw error;
+    if (data && data.content) renderSite(data.content);
   } catch {
-    showToast('تعذر تحميل بيانات الموقع. تأكد من تشغيل الخادم.');
+    if (!embedded) showToast('تعذر تحميل بيانات الموقع من Supabase. حاول لاحقاً.');
   }
 }
 

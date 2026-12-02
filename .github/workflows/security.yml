@@ -25,9 +25,14 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
       - name: Build static site
+        env:
+          SUPABASE_URL: https://ptpwevfeppuzkpmojjqd.supabase.co
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable_GJlRDcNg2F_LzU8LJMWxOg_mS3mbMNj
         run: npm run build
       - name: Static security checks
         run: npm run security:check
+      - name: Edge Function type checks
+        run: npm run functions:check
       - name: Dependency audit
         run: npm audit --audit-level=high
       - name: Full tests

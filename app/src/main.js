@@ -3,6 +3,24 @@
 
 const BASE_PATH = (document.querySelector('meta[name="base-path"]')?.content || '').replace(/\/$/, '');
 const withBase = (value) => (value ? BASE_PATH + value : value);
+const SUPABASE_URL = (document.querySelector('meta[name="supabase-url"]')?.content || '').trim();
+const SUPABASE_KEY = (document.querySelector('meta[name="supabase-publishable-key"]')?.content || '').trim();
+
+let supabaseClient = null;
+
+function cloudClient() {
+  if (!SUPABASE_URL || !SUPABASE_KEY || !window.supabase) return null;
+  if (!supabaseClient) {
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+    });
+  }
+  return supabaseClient;
+}
+
+function cloudFunction(name) {
+  return SUPABASE_URL.replace(/\/+$/, '') + '/functions/v1/' + name;
+}
 
 const FONT_STACKS = {
   Cairo: "'Cairo', sans-serif",
@@ -1382,7 +1400,7 @@ function openLoginModal() {
   if (!modal) return;
   modal.hidden = false;
   document.body.classList.add('modal-open');
-  const input = byId('admin-password');
+  const input = byId('admin-email');
   const error = byId('admin-login-error');
   if (error) error.hidden = true;
   hidePassword(input);
@@ -1402,16 +1420,13 @@ function closeLoginModal() {
 
 async function checkSession() {
   try {
-    const response = await fetch(withBase('/api/admin/session'), {
-      credentials: 'same-origin',
-      headers: { Accept: 'application/json' },
-    });
-    if (!response.ok) {
-      state.sessionChecked = true;
+    const client = cloudClient();
+    if (!client) {
+      state.authenticated = false;
       return;
     }
-    const data = await response.json();
-    state.authenticated = Boolean(data.authenticated);
+    const { data } = await client.auth.getSession();
+    state.authenticated = Boolean(data.session);
   } catch {
     state.authenticated = false;
   } finally {
@@ -1440,13 +1455,23 @@ function setupAdminEntry() {
   if (form) {
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      const input = byId('admin-password');
+      const emailInput = byId('admin-email');
+      const passwordInput = byId('admin-password');
       const error = byId('admin-login-error');
       const submit = byId('admin-login-submit');
-      const password = input ? input.value : '';
-      if (!password) {
+      const email = emailInput ? emailInput.value.trim() : '';
+      const password = passwordInput ? passwordInput.value : '';
+      const client = cloudClient();
+      if (!client) {
         if (error) {
-          error.textContent = 'أدخل كلمة المرور أولاً.';
+          error.textContent = 'إعداد Supabase غير متوفر في هذه النسخة. أعد بناء الموقع بالإعدادات المطلوبة.';
+          error.hidden = false;
+        }
+        return;
+      }
+      if (!email || !password) {
+        if (error) {
+          error.textContent = 'أدخل البريد وكلمة المرور أولاً.';
           error.hidden = false;
         }
         return;
@@ -1459,33 +1484,23 @@ function setupAdminEntry() {
       }
 
       try {
-        const response = await fetch(withBase('/api/admin/login'), {
-          method: 'POST',
-          credentials: 'same-origin',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-CSRF': '1',
-          },
-          body: JSON.stringify({ password }),
-        });
-        const data = await response.json().catch(() => ({}));
-        if (response.ok) {
+        const { error: authError } = await client.auth.signInWithPassword({ email, password });
+        if (!authError) {
+          state.authenticated = true;
           window.location.assign(withBase('/admin'));
           return;
         }
         if (error) {
-          error.textContent = response.status === 429
-            ? 'محاولات كثيرة. انتظر قليلاً ثم حاول مجدداً.'
-            : (data.message || 'كلمة المرور غير صحيحة.');
+          error.textContent = authError.message || 'تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور.';
           error.hidden = false;
         }
-        if (input) {
-          input.value = '';
-          input.focus();
+        if (passwordInput) {
+          passwordInput.value = '';
+          passwordInput.focus();
         }
       } catch {
         if (error) {
-          error.textContent = 'تعذر الاتصال بالخادم. لوحة التحكم تتطلب تشغيل الخادم.';
+          error.textContent = 'تعذر الاتصال بـ Supabase. تحقق من اتصالك ثم حاول مجدداً.';
           error.hidden = false;
         }
       } finally {
@@ -1497,6 +1512,30 @@ function setupAdminEntry() {
     });
   }
 
+  const reset = byId('admin-password-reset');
+  if (reset) {
+    reset.addEventListener('click', async () => {
+      const emailInput = byId('admin-email');
+      const error = byId('admin-login-error');
+      const email = emailInput ? emailInput.value.trim() : '';
+      if (!email) {
+        if (error) {
+          error.textContent = 'أدخل بريد الإدارة أولاً لإرسال رابط الاستعادة.';
+          error.hidden = false;
+        }
+        return;
+      }
+      const client = cloudClient();
+      if (!client) return;
+      const { error: resetError } = await client.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + withBase('/admin.html'),
+      });
+      if (error) {
+        error.textContent = resetError ? resetError.message : 'أُرسل رابط الاستعادة إلى البريد.';
+        error.hidden = false;
+      }
+    });
+  }
   const close = byId('admin-login-close');
   if (close) close.addEventListener('click', closeLoginModal);
 
@@ -1563,10 +1602,14 @@ async function submitActivation(event) {
   setSubmitLoading(button, true);
 
   try {
-    const response = await fetch(withBase('/api/activation'), {
+    const response = await fetch(cloudFunction('realm-activation'), {
       method: 'POST',
-      credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json', 'X-CSRF': '1', Accept: 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        apikey: SUPABASE_KEY,
+        Authorization: 'Bearer ' + SUPABASE_KEY,
+      },
       body: JSON.stringify({ answers }),
     });
     let data = null;
@@ -1595,7 +1638,7 @@ async function submitActivation(event) {
     showSection('home');
     showToast('تم إرسال طلب التفعيل، سيتم مراجعته من الإدارة وسيصلك بريد بالنتيجة.');
   } catch {
-    showToast('تعذر الاتصال بالخادم. تأكد من اتصالك ثم أعد المحاولة.');
+    showToast('تعذر الاتصال بخدمة التفعيل. تأكد من اتصالك ثم أعد المحاولة.');
   } finally {
     setSubmitLoading(button, false);
   }
@@ -1678,31 +1721,35 @@ function setupNavigation() {
 }
 
 async function loadSite() {
+  let embedded = null;
   const dataEl = byId('site-data');
   if (dataEl) {
     try {
       const raw = dataEl.content ? dataEl.content.textContent : dataEl.textContent;
       const parsed = JSON.parse(raw || 'null');
-      const content = parsed && parsed.content ? parsed.content : parsed;
-      if (content && content.general) {
-        renderSite(content);
-        return;
-      }
+      embedded = parsed && parsed.content ? parsed.content : parsed;
+      if (embedded && embedded.general) renderSite(embedded);
     } catch {
-      /* fall through to network */
+      embedded = null;
     }
   }
 
+  const client = cloudClient();
+  if (!client) {
+    if (!embedded) showToast('تعذر تحميل بيانات الموقع. لم تُضبط إعدادات Supabase.');
+    return;
+  }
+
   try {
-    const response = await fetch(withBase('/api/site'), {
-      credentials: 'same-origin',
-      headers: { Accept: 'application/json' },
-    });
-    if (!response.ok) throw new Error('bad status');
-    const data = await response.json();
-    renderSite(data.content || data);
+    const { data, error } = await client
+      .from('site_content')
+      .select('content,revision,updated_at')
+      .eq('id', 1)
+      .single();
+    if (error) throw error;
+    if (data && data.content) renderSite(data.content);
   } catch {
-    showToast('تعذر تحميل بيانات الموقع. تأكد من تشغيل الخادم.');
+    if (!embedded) showToast('تعذر تحميل بيانات الموقع من Supabase. حاول لاحقاً.');
   }
 }
 

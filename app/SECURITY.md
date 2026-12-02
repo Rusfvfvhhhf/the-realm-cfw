@@ -2,34 +2,35 @@
 
 ## Reporting
 
-Do not open a public issue for a vulnerability or exposed credential. Send a private report to the repository owner with the affected route, a minimal reproduction, and the impact. Never test against production Discord, mail, or applicant data.
+Do not open a public issue for a vulnerability or exposed credential. Report privately to the repository owner with the affected surface, a minimal reproduction, and impact. Never test against production Discord webhooks, mail providers, or real applicant data.
 
 ## Required Invariants
 
-- No default or built-in administrator password. New databases require `ADMIN_PASSWORD` with at least 16 characters. A legacy database marked `password_is_default=1` is migrated before it accepts traffic.
-- A non-loopback listener requires `COOKIE_SECURE=1`, an HTTPS `PUBLIC_URL`, and secure session cookies.
-- `PUBLIC_URL` is the only origin used for signed decision links. `X-Forwarded-Host` is never trusted.
-- `X-Forwarded-For` is used only when the direct peer matches `TRUSTED_PROXY_CIDRS`.
-- Login and activation limits are atomic SQLite buckets, not process memory. They are consumed before scrypt or application creation.
-- A decision is one conditional transition from `pending`; only the winner queues mail and Discord edits.
-- Uploaded images are decoded and re-encoded. EXIF, XMP, GPS, owner and serial metadata must not survive into public media.
-- Discord and mail delivery use the persistent outbox with a 10 second timeout, bounded retries, and unique idempotency keys.
-- Public file paths pass through `safeResolve`; uploaded names pass through the UUID allowlist and `resolveUploadPath`.
+- `service_role` and Supabase secret keys never appear in browser source, GitHub Pages, or logs.
+- Only `public.site_content` is readable by `anon`; all private tables revoke direct access and have explicit deny policies.
+- Every administrative Edge Function operation verifies a Supabase Auth user and the specific permission required.
+- Supabase Auth signup is disabled, passwords require at least 8 characters, and management is limited to invited users.
+- Uploaded media is checked from actual bytes, limited to 5MB and bounded dimensions, stripped of EXIF/XMP/GPS, and stored only in `site-media`.
+- Decision links use HMAC-SHA256 with a Vault-held secret and expire after 14 days.
+- Only one conditional pending-to-decided transition may succeed per application.
+- Discord and mail delivery use an idempotent outbox with bounded retries and a cron recovery path.
+- The migration bootstrap function must be undeployed and its Vault token deleted after migration.
+- Public function CORS accepts only `https://the-realm-cfw.github.io` and explicit localhost development origins.
 
 ## Deployment Checklist
 
-1. Set `HOST`, `COOKIE_SECURE=1`, `PUBLIC_URL`, `DECISION_SECRET`, and, when relevant, `TRUST_PROXY=1` plus `TRUSTED_PROXY_CIDRS`.
-2. Configure the TLS proxy to strip inbound `X-Forwarded-Host` and append the real client address to `X-Forwarded-For`.
-3. Run `npm ci`, `npm run build`, `npm run security:check`, and `npm test` before deployment.
-4. Keep `data/` backed up and never serve `data/` directly.
-5. Rotate any credential that ever appeared in Git history, logs, screenshots, or a public site. Removing it from the current tree is not enough.
+1. Set `SUPABASE_URL` and the publishable key for the build; never set a secret key for the frontend build.
+2. Apply all files under `supabase/migrations/` and deploy the four production Edge Functions.
+3. Verify `config diff` has no unintended Auth changes and that signup is disabled.
+4. Run `npm test`, `npm run security:check`, and `npm run check:supabase` with a temporary service-role environment variable.
+5. Run `npm run publish:pages` only after the Supabase checks pass.
+6. Keep the previous GitHub Pages commit and the SQLite backup until the live smoke test is complete.
 
-## Mandatory Regression Tests
+## Mandatory Regression Checks
 
-- Startup without `ADMIN_PASSWORD` or with insecure external settings fails.
-- Historical default credentials and legacy default-password databases are rejected or migrated safely.
-- Concurrent login and activation requests never exceed their configured limits.
-- A spoofed `X-Forwarded-Host` cannot alter a decision link.
-- Concurrent accept/reject confirmations produce exactly one winner.
-- A GPS/serial/XMP-bearing image is stored without private metadata.
-- A stalled outbox handler times out without blocking the public request path.
+- Anonymous and authenticated non-admin users cannot read any private table or call any admin resource.
+- Removing the last `admins.manage` permission is rejected.
+- Discord and mail failure paths retry without duplicate delivery.
+- A signed decision link cannot be replayed after a decision has won.
+- Uploaded images do not retain private metadata.
+- The public site continues to render its embedded snapshot if Supabase is unavailable.

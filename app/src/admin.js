@@ -2,6 +2,24 @@
 
 const BASE_PATH = (document.querySelector('meta[name="base-path"]')?.content || '').replace(/\/$/, '');
 const withBase = (value) => (value ? BASE_PATH + value : value);
+const SUPABASE_URL = (document.querySelector('meta[name="supabase-url"]')?.content || '').trim();
+const SUPABASE_KEY = (document.querySelector('meta[name="supabase-publishable-key"]')?.content || '').trim();
+
+let supabaseClient = null;
+
+function cloudClient() {
+  if (!SUPABASE_URL || !SUPABASE_KEY || !window.supabase) return null;
+  if (!supabaseClient) {
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+    });
+  }
+  return supabaseClient;
+}
+
+function cloudFunction(name) {
+  return SUPABASE_URL.replace(/\/+$/, '') + '/functions/v1/' + name;
+}
 
 const DRAFT_KEY = 'realm.admin.draft.v1';
 
@@ -74,6 +92,10 @@ const state = {
   applications: [],
   applicationCounts: { total: 0, pending: 0 },
   openApplication: null,
+  permissions: [],
+  userEmail: '',
+  adminUsers: [],
+  recoveryMode: false,
 };
 
 let confirmResolver = null;
@@ -145,26 +167,43 @@ function toast(message, kind) {
 
 async function api(path, options) {
   const opts = options || {};
-  const init = {
-    method: opts.method || (opts.body === undefined ? 'GET' : 'POST'),
-    credentials: 'same-origin',
-    headers: { Accept: 'application/json' },
-  };
+  const method = opts.method || (opts.body === undefined ? 'GET' : 'POST');
+  const client = cloudClient();
+  if (!client) throw new Error('إعداد Supabase غير متوفر في هذه النسخة.');
+  const sessionResult = await client.auth.getSession();
+  const token = sessionResult.data.session?.access_token;
+  if (!token) throw Object.assign(new Error('انتهت الجلسة. سجّل الدخول مجددًا.'), { status: 401 });
 
+  let resource = '';
+  const params = new URLSearchParams();
+  if (path === '/api/admin/me' || path === '/api/admin/session') resource = 'me';
+  else if (path === '/api/admin/content') resource = 'content';
+  else if (path === '/api/admin/config') resource = 'config';
+  else if (path === '/api/admin/applications') resource = 'applications';
+  else if (path.startsWith('/api/admin/applications/')) {
+    resource = 'applications';
+    params.set('id', decodeURIComponent(path.slice('/api/admin/applications/'.length)));
+  } else if (path === '/api/admin/decision') resource = 'decision';
+  else if (path === '/api/admin/users') resource = 'users';
+  else throw new Error('مسار الإدارة غير معروف.');
+
+  params.set('resource', resource);
+  const init = {
+    method,
+    headers: {
+      Accept: 'application/json',
+      apikey: SUPABASE_KEY,
+      Authorization: 'Bearer ' + token,
+    },
+  };
   if (opts.body !== undefined) {
     init.headers['Content-Type'] = 'application/json';
-    init.headers['X-CSRF'] = '1';
     init.body = JSON.stringify(opts.body);
   }
 
-  const response = await fetch(withBase(path), init);
+  const response = await fetch(cloudFunction('realm-admin') + '?' + params.toString(), init);
   let data = null;
-  try {
-    data = await response.json();
-  } catch {
-    data = null;
-  }
-
+  try { data = await response.json(); } catch { data = null; }
   if (!response.ok) {
     const error = new Error((data && data.message) || 'فشل الطلب.');
     error.status = response.status;
@@ -1675,12 +1714,17 @@ async function uploadFile(file) {
     throw new Error('حجم الصورة يتجاوز 5 ميغابايت.');
   }
 
-  const response = await fetch(withBase('/api/admin/upload'), {
+  const client = cloudClient();
+  if (!client) throw new Error('إعداد Supabase غير متوفر.');
+  const sessionResult = await client.auth.getSession();
+  const token = sessionResult.data.session?.access_token;
+  if (!token) throw new Error('انتهت الجلسة. سجّل الدخول مجددًا.');
+  const response = await fetch(cloudFunction('realm-admin') + '?resource=upload', {
     method: 'POST',
-    credentials: 'same-origin',
     headers: {
       'Content-Type': file.type || 'application/octet-stream',
-      'X-CSRF': '1',
+      apikey: SUPABASE_KEY,
+      Authorization: 'Bearer ' + token,
       Accept: 'application/json',
     },
     body: file,
@@ -1965,7 +2009,10 @@ function renderItems(key) {
 function renderIntegration() {
   const cfg = state.integration || {};
   const webhook = $('activation-webhook-input');
-  if (webhook) webhook.value = cfg.webhookUrl || '';
+  if (webhook) {
+    webhook.value = '';
+    webhook.placeholder = cfg.hasWebhook ? 'محفوظ — أرسل رابطاً جديداً للتغيير' : 'https://discord.com/api/webhooks/...';
+  }
   const provider = $('activation-mail-provider');
   if (provider) provider.value = cfg.mailProvider || '';
   const from = $('activation-mail-from');
@@ -1996,6 +2043,7 @@ function renderIntegration() {
 }
 
 async function loadIntegration() {
+  if (!hasPermission('integrations.read')) return;
   try {
     const data = await api('/api/admin/config');
     state.integration = data || {};
@@ -2007,6 +2055,7 @@ async function loadIntegration() {
 
 async function loadApplications() {
   const host = $('applications-list');
+  if (!hasPermission('applications.read')) return;
   if (!host) return;
   try {
     const data = await api('/api/admin/applications');
@@ -2064,10 +2113,13 @@ function renderApplications() {
             '<button type="button" class="admin-btn ghost small" data-action="application-toggle">' +
               (state.openApplication === item.id ? 'إخفاء الأجوبة' : 'الأجوبة') +
             '</button>' +
-            (item.status === 'pending'
-              ? '<span class="status-chip note">القرار من Discord</span>'
+            (item.status === 'pending' && hasPermission('applications.decide')
+              ? '<button type="button" class="admin-btn primary small" data-action="application-accept">قبول</button>' +
+                '<button type="button" class="admin-btn ghost small" data-action="application-reject">رفض</button>'
               : '') +
-            '<button type="button" class="icon-btn danger" data-action="application-delete" title="حذف الطلب">✕</button>' +
+            (hasPermission('applications.decide')
+              ? '<button type="button" class="icon-btn danger" data-action="application-delete" title="حذف الطلب">✕</button>'
+              : '') +
           '</div>' +
         '</div>' +
         '<div class="application-meta">' +
@@ -2101,8 +2153,19 @@ function bindApplicationsPanel() {
         renderApplications();
         return;
       }
-      /* Accept/reject happen in Discord through the signed decision links;
-         the panel stays read-only except for deleting a request. */
+      if (action === 'application-accept' || action === 'application-reject') {
+        const decision = action === 'application-accept' ? 'accepted' : 'rejected';
+        const ok = await confirmDialog(decision === 'accepted' ? 'قبول طلب التفعيل؟' : 'رفض طلب التفعيل؟', decision === 'accepted' ? 'قبول' : 'رفض');
+        if (!ok) return;
+        try {
+          await api('/api/admin/decision', { method: 'POST', body: { id, decision, note: '' } });
+          await loadApplications();
+          toast(decision === 'accepted' ? 'تم قبول الطلب.' : 'تم رفض الطلب.', 'success');
+        } catch (error) {
+          toast(error.message || 'تعذر تنفيذ القرار.', 'error');
+        }
+        return;
+      }
       if (action === 'application-delete') {
         const ok = await confirmDialog('حذف طلب التفعيل نهائياً؟', 'حذف');
         if (!ok) return;
@@ -2121,6 +2184,106 @@ function bindApplicationsPanel() {
   if (refresh) refresh.addEventListener('click', loadApplications);
 }
 
+const ADMIN_PERMISSION_LABELS = {
+  'content.read': 'قراءة المحتوى',
+  'content.write': 'تعديل المحتوى',
+  'media.write': 'رفع الصور',
+  'applications.read': 'قراءة الطلبات',
+  'applications.decide': 'إدارة القرارات',
+  'integrations.read': 'قراءة التكاملات',
+  'integrations.write': 'تعديل التكاملات',
+  'admins.manage': 'إدارة المستخدمين',
+};
+
+async function loadAdminUsers() {
+  if (!hasPermission('admins.manage')) return;
+  const host = $('admin-users-list');
+  if (!host) return;
+  try {
+    const data = await api('/api/admin/users');
+    state.adminUsers = Array.isArray(data.items) ? data.items : [];
+    renderAdminUsers();
+  } catch (error) {
+    toast(error.message || 'تعذر تحميل المستخدمين.', 'error');
+  }
+}
+
+function renderAdminUsers() {
+  const host = $('admin-users-list');
+  if (!host) return;
+  if (!state.adminUsers.length) {
+    host.innerHTML = emptyHtml('لا حسابات إدارية', 'أضف أول حساب عبر نموذج الدعوة.');
+    return;
+  }
+  host.innerHTML = state.adminUsers.map((user) => {
+    const permissions = Array.isArray(user.permissions) ? user.permissions : [];
+    const checks = Object.entries(ADMIN_PERMISSION_LABELS).map(([key, label]) =>
+      '<label class="admin-check"><input type="checkbox" data-user-permission="' + esc(key) + '"' +
+      (permissions.includes(key) ? ' checked' : '') + '> ' + esc(label) + '</label>'
+    ).join('');
+    return '<article class="admin-user-card" data-user-id="' + esc(user.user_id) + '">' +
+      '<div class="item-head"><div><strong>' + esc(user.email) + '</strong><div class="application-meta"><span>' +
+      (user.disabled ? 'معطّل' : 'نشط') + '</span></div></div>' +
+      '<button class="icon-btn danger" type="button" data-action="admin-user-delete" title="إزالة الصلاحية">✕</button></div>' +
+      '<div class="permissions-editor">' + checks + '</div>' +
+      '<div class="row-actions"><button class="admin-btn primary small" type="button" data-action="admin-user-save">حفظ الصلاحيات</button>' +
+      '<button class="admin-btn ghost small" type="button" data-action="admin-user-toggle">' + (user.disabled ? 'تفعيل' : 'تعطيل') + '</button></div></article>';
+  }).join('');
+}
+
+function bindAdminUsersPanel() {
+  const invite = $('admin-user-invite');
+  if (invite) {
+    invite.addEventListener('click', async () => {
+      const email = $('admin-user-email') ? $('admin-user-email').value.trim() : '';
+      if (!email) { toast('أدخل بريد المستخدم.', 'error'); return; }
+      const permissions = Array.from(document.querySelectorAll('#admin-user-permissions input:checked')).map((input) => input.value);
+      invite.disabled = true;
+      try {
+        await api('/api/admin/users', { method: 'POST', body: { email, permissions } });
+        toast('أُرسلت الدعوة وتم حفظ الصلاحيات.', 'success');
+        if ($('admin-user-email')) $('admin-user-email').value = '';
+        await loadAdminUsers();
+      } catch (error) {
+        toast(error.message || 'تعذر إنشاء الدعوة.', 'error');
+      } finally {
+        invite.disabled = !hasPermission('admins.manage');
+      }
+    });
+  }
+  const refresh = $('admin-users-refresh');
+  if (refresh) refresh.addEventListener('click', loadAdminUsers);
+  const host = $('admin-users-list');
+  if (host) {
+    host.addEventListener('click', async (event) => {
+      const button = event.target.closest('[data-action]');
+      if (!button) return;
+      const card = button.closest('[data-user-id]');
+      if (!card) return;
+      const userId = card.dataset.userId;
+      const action = button.dataset.action;
+      if (action === 'admin-user-delete') {
+        const ok = await confirmDialog('إزالة صلاحية هذا المستخدم؟', 'إزالة');
+        if (!ok) return;
+        try { await api('/api/admin/users', { method: 'DELETE', body: { userId } }); await loadAdminUsers(); toast('أُزيل المستخدم الإداري.', 'success'); }
+        catch (error) { toast(error.message || 'تعذر إزالة المستخدم.', 'error'); }
+        return;
+      }
+      const target = state.adminUsers.find((user) => user.user_id === userId);
+      if (!target) return;
+      if (action === 'admin-user-save') {
+        const permissions = Array.from(card.querySelectorAll('[data-user-permission]:checked')).map((input) => input.dataset.userPermission);
+        try { await api('/api/admin/users', { method: 'PATCH', body: { userId, permissions } }); await loadAdminUsers(); toast('حُفظت الصلاحيات.', 'success'); }
+        catch (error) { toast(error.message || 'تعذر حفظ الصلاحيات.', 'error'); }
+        return;
+      }
+      if (action === 'admin-user-toggle') {
+        try { await api('/api/admin/users', { method: 'PATCH', body: { userId, disabled: !target.disabled } }); await loadAdminUsers(); toast(target.disabled ? 'فُعّل الحساب.' : 'عُطّل الحساب.', 'success'); }
+        catch (error) { toast(error.message || 'تعذر تغيير حالة الحساب.', 'error'); }
+      }
+    });
+  }
+}
 function newQuestion() {
   return { id: newId(), label: '', type: 'text', required: true, placeholder: '', help: '' };
 }
@@ -2829,6 +2992,11 @@ function bindStatic() {
   const loginForm = $('admin-login-form');
   if (loginForm) loginForm.addEventListener('submit', submitLogin);
 
+  const resetPassword = $('admin-reset-password');
+  if (resetPassword) resetPassword.addEventListener('click', requestPasswordReset);
+  const recoveryForm = $('admin-recovery-form');
+  if (recoveryForm) recoveryForm.addEventListener('submit', submitRecovery);
+
   const passwordForm = $('password-form');
   if (passwordForm) passwordForm.addEventListener('submit', changePassword);
 
@@ -3043,6 +3211,7 @@ function bindStatic() {
   bindIntegrationEditor();
   bindApplicationsPanel();
 }
+  bindAdminUsersPanel();
 
 /* ---------- screens ---------- */
 
@@ -3051,14 +3220,27 @@ function showLogin() {
   if (loading) loading.hidden = true;
   const login = $('admin-login');
   if (login) login.hidden = false;
+  const recovery = $('admin-recovery');
+  if (recovery) recovery.hidden = true;
   const app = $('admin-app');
   if (app) app.hidden = true;
-  const input = $('admin-login-password');
+  const input = $('admin-login-email');
   if (input) {
-    input.value = '';
-    hidePasswordField(input);
     setTimeout(() => input.focus(), 40);
   }
+}
+
+function showRecovery() {
+  const loading = $('admin-loading');
+  if (loading) loading.hidden = true;
+  const login = $('admin-login');
+  if (login) login.hidden = true;
+  const app = $('admin-app');
+  if (app) app.hidden = true;
+  const recovery = $('admin-recovery');
+  if (recovery) recovery.hidden = false;
+  const input = $('recovery-password');
+  if (input) setTimeout(() => input.focus(), 40);
 }
 
 function setTab(name) {
@@ -3067,6 +3249,7 @@ function setTab(name) {
     loadIntegration();
     loadApplications();
   }
+  if (name === 'users') loadAdminUsers();
   document.querySelectorAll('.admin-tab').forEach((tab) => {
     tab.classList.toggle('active', tab.dataset.tab === name);
   });
@@ -3080,92 +3263,150 @@ function setTab(name) {
 
 async function submitLogin(event) {
   event.preventDefault();
+  const emailInput = $('admin-login-email');
   const input = $('admin-login-password');
   const errorBox = $('admin-login-error');
   const button = $('admin-login-submit');
+  const email = emailInput ? emailInput.value.trim() : '';
   const password = input ? input.value : '';
+  const client = cloudClient();
 
   if (errorBox) errorBox.hidden = true;
-  if (!password) {
-    if (errorBox) {
-      errorBox.textContent = 'أدخل كلمة المرور أولاً.';
-      errorBox.hidden = false;
-    }
+  if (!client) {
+    if (errorBox) { errorBox.textContent = 'إعداد Supabase غير متوفر في هذه النسخة.'; errorBox.hidden = false; }
+    return;
+  }
+  if (!email || !password) {
+    if (errorBox) { errorBox.textContent = 'أدخل البريد وكلمة المرور أولاً.'; errorBox.hidden = false; }
     return;
   }
 
-  if (button) {
-    button.disabled = true;
-    button.textContent = 'جارٍ التحقق…';
-  }
-
+  if (button) { button.disabled = true; button.textContent = 'جارٍ التحقق…'; }
   try {
-    const response = await fetch(withBase('/api/admin/login'), {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json', 'X-CSRF': '1', Accept: 'application/json' },
-      body: JSON.stringify({ password }),
-    });
-
-    if (response.ok) {
-      await enterApp();
+    const { error } = await client.auth.signInWithPassword({ email, password });
+    if (error) {
+      if (errorBox) { errorBox.textContent = error.message || 'تعذر تسجيل الدخول.'; errorBox.hidden = false; }
+      if (input) { input.value = ''; input.focus(); }
       return;
     }
-
-    let data = null;
-    try {
-      data = await response.json();
-    } catch {
-      data = null;
-    }
-    if (errorBox) {
-      errorBox.textContent = response.status === 429
-        ? 'محاولات كثيرة. انتظر قليلاً ثم أعد المحاولة.'
-        : ((data && data.message) || 'كلمة المرور غير صحيحة.');
-      errorBox.hidden = false;
-    }
-    if (input) {
-      input.value = '';
-      input.focus();
-    }
+    await enterApp();
   } catch {
-    if (errorBox) {
-      errorBox.textContent = 'تعذر الاتصال بالخادم. تأكد من تشغيله.';
-      errorBox.hidden = false;
-    }
+    if (errorBox) { errorBox.textContent = 'تعذر الاتصال بـ Supabase. تحقق من اتصالك.'; errorBox.hidden = false; }
   } finally {
-    if (button) {
-      button.disabled = false;
-      button.textContent = 'دخول';
-    }
+    if (button) { button.disabled = false; button.textContent = 'دخول'; }
   }
 }
 
+async function requestPasswordReset() {
+  const emailInput = $('admin-login-email');
+  const errorBox = $('admin-login-error');
+  const email = emailInput ? emailInput.value.trim() : '';
+  if (!email) {
+    if (errorBox) { errorBox.textContent = 'أدخل بريد الإدارة أولاً.'; errorBox.hidden = false; }
+    return;
+  }
+  const client = cloudClient();
+  if (!client) return;
+  const { error } = await client.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin + withBase('/admin.html'),
+  });
+  if (errorBox) {
+    errorBox.textContent = error ? error.message : 'أُرسل رابط الاستعادة إلى البريد.';
+    errorBox.hidden = false;
+  }
+}
+
+async function submitRecovery(event) {
+  event.preventDefault();
+  const passwordInput = $('recovery-password');
+  const confirmInput = $('recovery-confirm');
+  const errorBox = $('admin-recovery-error');
+  const button = $('admin-recovery-submit');
+  const password = passwordInput ? passwordInput.value : '';
+  const confirmation = confirmInput ? confirmInput.value : '';
+  if (password.length < 8) {
+    if (errorBox) { errorBox.textContent = 'كلمة المرور يجب ألا تقل عن 8 أحرف.'; errorBox.hidden = false; }
+    return;
+  }
+  if (password !== confirmation) {
+    if (errorBox) { errorBox.textContent = 'تأكيد كلمة المرور غير مطابق.'; errorBox.hidden = false; }
+    return;
+  }
+  const client = cloudClient();
+  if (!client) return;
+  if (button) { button.disabled = true; button.textContent = 'جارٍ الحفظ…'; }
+  const { error } = await client.auth.updateUser({ password });
+  if (error) {
+    if (errorBox) { errorBox.textContent = error.message || 'تعذر تحديث كلمة المرور.'; errorBox.hidden = false; }
+  } else {
+    await client.auth.signOut({ scope: 'global' }).catch(() => {});
+    window.location.assign(withBase('/admin.html'));
+  }
+  if (button) { button.disabled = false; button.textContent = 'حفظ كلمة المرور'; }
+}
+
 async function enterApp() {
-  const payload = await api('/api/admin/content');
+  const identity = await api('/api/admin/me');
+  state.permissions = Array.isArray(identity.admin?.permissions) ? identity.admin.permissions : [];
+  state.userEmail = identity.admin?.email || '';
+  state.defaultPassword = false;
 
-  state.saved = clone(payload.content);
-  state.draft = clone(payload.content);
-  state.revision = payload.revision;
-  state.defaultPassword = Boolean(payload.defaultPassword);
-  state.dirty = false;
-
-  normalizeDraft();
+  let contentPayload = null;
+  if (hasPermission('content.read')) contentPayload = await api('/api/admin/content');
+  if (contentPayload) {
+    state.saved = clone(contentPayload.content);
+    state.draft = clone(contentPayload.content);
+    state.revision = contentPayload.revision;
+    state.dirty = false;
+    normalizeDraft();
+  } else {
+    state.saved = {};
+    state.draft = {};
+    state.revision = 0;
+    state.dirty = false;
+  }
 
   const loading = $('admin-loading');
   if (loading) loading.hidden = true;
   const login = $('admin-login');
   if (login) login.hidden = true;
+  const recovery = $('admin-recovery');
+  if (recovery) recovery.hidden = true;
   const app = $('admin-app');
   if (app) app.hidden = false;
 
-  const banner = $('default-password-banner');
-  if (banner) banner.hidden = !state.defaultPassword;
+  applyPermissions();
+  setTab(state.activeTab || (hasPermission('content.read') ? 'general' : hasPermission('applications.read') ? 'applications' : 'users'));
+  if (contentPayload) {
+    renderAll();
+    updateSaveUi();
+    offerDraftRestore();
+  }
+}
 
-  setTab(state.activeTab || 'general');
-  renderAll();
-  updateSaveUi();
-  offerDraftRestore();
+function hasPermission(permission) {
+  return state.permissions.includes(permission);
+}
+
+function applyPermissions() {
+  const contentPermission = hasPermission('content.read');
+  const applicationsPermission = hasPermission('applications.read') || hasPermission('integrations.read');
+  const usersPermission = hasPermission('admins.manage');
+  document.querySelectorAll('.admin-tab').forEach((tab) => {
+    if (['general', 'rules', 'store', 'servers', 'founders', 'activation', 'customization'].includes(tab.dataset.tab)) tab.hidden = !contentPermission;
+    if (tab.dataset.tab === 'applications') tab.hidden = !applicationsPermission;
+    if (tab.dataset.tab === 'users') tab.hidden = !usersPermission;
+  });
+  const save = $('save-btn');
+  if (save) save.hidden = !hasPermission('content.write');
+  const integrationSave = $('integration-save');
+  if (integrationSave) integrationSave.disabled = !hasPermission('integrations.write');
+  const integrationTest = $('integration-test-webhook');
+  if (integrationTest) integrationTest.disabled = !hasPermission('integrations.write');
+  const invite = $('admin-user-invite');
+  if (invite) invite.disabled = !usersPermission;
+  const passwordForm = $('password-form');
+  if (passwordForm) passwordForm.hidden = false;
 }
 
 async function changePassword(event) {
@@ -3194,15 +3435,16 @@ async function changePassword(event) {
   }
 
   try {
-    await api('/api/admin/password', {
-      method: 'POST',
-      body: { currentPassword: currentValue, newPassword: nextValue },
-    });
-    if (event.target && event.target.reset) event.target.reset();
-    state.defaultPassword = false;
-    const banner = $('default-password-banner');
-    if (banner) banner.hidden = true;
-    toast('تم تغيير كلمة المرور. الجلسات الأخرى أُنهيت.', 'success');
+    const client = cloudClient();
+    if (!client || !state.userEmail) throw new Error('تعذر التحقق من جلسة الحساب.');
+    const { error: authError } = await client.auth.signInWithPassword({ email: state.userEmail, password: currentValue });
+    if (authError) throw new Error(authError.message || 'كلمة المرور الحالية غير صحيحة.');
+    const { error: updateError } = await client.auth.updateUser({ password: nextValue });
+    if (updateError) throw new Error(updateError.message || 'تعذر تحديث كلمة المرور.');
+    await client.auth.signOut({ scope: 'global' }).catch(() => {});
+    clearDraft();
+    toast('تم تغيير كلمة المرور. سجّل الدخول من جديد.', 'success');
+    setTimeout(() => window.location.assign(withBase('/admin.html')), 800);
   } catch (error) {
     toast(error.message || 'تعذر تغيير كلمة المرور.', 'error');
   } finally {
@@ -3219,7 +3461,7 @@ async function logout() {
     if (!ok) return;
   }
   try {
-    await api('/api/admin/logout', { method: 'POST', body: {} });
+    await cloudClient()?.auth.signOut({ scope: 'local' });
   } catch {
     /* logout is best-effort */
   }
@@ -3232,16 +3474,32 @@ async function logout() {
 
 async function start() {
   bindStatic();
+  const client = cloudClient();
+  if (!client) {
+    showLogin();
+    toast('إعداد Supabase غير متوفر في هذه النسخة.', 'error');
+    return;
+  }
+
+  client.auth.onAuthStateChange((event, session) => {
+    if (event === 'PASSWORD_RECOVERY') {
+      state.recoveryMode = true;
+      showRecovery();
+      return;
+    }
+    if (event === 'TOKEN_REFRESHED' && !session) showLogin();
+  });
+
   try {
-    const session = await api('/api/admin/session');
-    if (!session.authenticated) {
+    const { data } = await client.auth.getSession();
+    if (!data.session) {
       showLogin();
       return;
     }
     await enterApp();
   } catch {
     showLogin();
-    toast('تعذر الاتصال بالخادم. تأكد من تشغيله.', 'error');
+    toast('تعذر الاتصال بـ Supabase. تحقق من اتصالك.', 'error');
   }
 }
 

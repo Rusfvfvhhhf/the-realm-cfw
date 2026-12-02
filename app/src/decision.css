@@ -1,0 +1,33 @@
+/*__FONTS__*/
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: radial-gradient(circle at top, #35132d 0, #0f172a 55%, #080d17 100%);
+    color: #f8fafc;
+    font-family: Cairo, Tajawal, sans-serif;
+}
+.decision-card {
+    width: min(560px, 100%);
+    text-align: center;
+    border: 1px solid rgba(193,18,31,.38);
+    border-radius: 22px;
+    padding: 34px;
+    background: rgba(30,15,38,.94);
+    box-shadow: 0 24px 80px rgba(0,0,0,.38);
+}
+.decision-logo { width: 84px; height: 84px; object-fit: contain; margin: 0 auto 16px; }
+h1 { font-size: 1.45rem; margin: 0 0 10px; color: #f6677c; }
+p { line-height: 1.9; color: #d9d3dc; }
+.decision-meta { margin: 18px 0; padding: 12px; border-radius: 12px; background: rgba(255,255,255,.05); }
+#decision-form { display: grid; gap: 10px; margin-top: 18px; text-align: start; }
+#decision-form label { font-weight: 700; }
+textarea { width: 100%; resize: vertical; border-radius: 12px; border: 1px solid rgba(255,255,255,.18); background: #0f172a; color: #fff; padding: 12px; font: inherit; }
+button { border: 0; border-radius: 12px; padding: 14px 26px; font: inherit; font-weight: 800; cursor: pointer; background: #c1121f; color: #fff; }
+button:disabled { opacity: .55; cursor: wait; }
+.decision-back { display: inline-block; margin-top: 20px; color: #f2b705; font-weight: 700; text-decoration: none; }
+.scope-ok { color: #22c55e; font-weight: 800; }
+.scope-no { color: #f6677c; font-weight: 800; }

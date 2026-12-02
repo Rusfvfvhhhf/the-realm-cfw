@@ -297,6 +297,7 @@ a { color: inherit; }
 }
 
 .admin-field input[type="text"],
+.admin-field input[type="email"],
 .admin-field input[type="url"],
 .admin-field input[type="password"],
 .admin-field input[type="number"],
@@ -1657,3 +1658,36 @@ a { color: inherit; }
 .admin-caps[hidden] { display: none; }
 .admin-caps svg { width: 14px; height: 14px; flex-shrink: 0; }
 
+
+.admin-link-button {
+    background: none;
+    border: 0;
+    color: var(--a-accent);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 10px 4px 2px;
+}
+.admin-link-button:hover { text-decoration: underline; }
+.permission-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 12px 0;
+}
+.permission-grid .admin-check {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.9rem;
+}
+.admin-user-card {
+    border: 1px solid var(--a-border-soft);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 10px;
+}
+.admin-user-card .item-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.admin-user-card .permissions-editor { display: flex; flex-wrap: wrap; gap: 7px 14px; margin-top: 10px; }
+.admin-user-card .admin-check { display: flex; align-items: center; gap: 6px; font-size: 0.86rem; }
+@media (max-width: 720px) { .permission-grid { grid-template-columns: minmax(0, 1fr); } }
