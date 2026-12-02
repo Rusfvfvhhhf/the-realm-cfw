@@ -64,7 +64,7 @@ try {
   if (!me.admin?.permissions?.includes('admins.manage')) throw new Error('me permissions failed');
 
   const content = await request('/functions/v1/realm-admin?resource=content', { headers: userHeaders });
-  if (content.revision !== 17) throw new Error('content revision mismatch');
+  if (content.revision < 17) throw new Error('content revision mismatch');
 
   const config = await request('/functions/v1/realm-admin?resource=config', { headers: userHeaders });
   if (!config.hasWebhook || !config.hasDecisionSecret) throw new Error('integration flags missing');

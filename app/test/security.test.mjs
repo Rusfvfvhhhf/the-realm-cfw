@@ -1,9 +1,9 @@
-﻿import test from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { hasPrivateMetadata } from '../server/uploads.mjs';
+import { hasPrivateMetadata, stripPrivateMetadata } from '../server/uploads.mjs';
 
 import { createApp } from '../server/app.mjs';
 import { openDatabase } from '../server/db.mjs';
@@ -309,3 +309,27 @@ test('times out a stalled outbox handler without blocking the worker loop', asyn
   assert.equal(outcomes[0].status, 'pending');
 });
 
+
+test('keeps the WebP RIFF header valid while stripping metadata', () => {
+  const chunk = (type, payload) => {
+    const padding = payload.length % 2 ? Buffer.from([0]) : Buffer.alloc(0);
+    return Buffer.concat([Buffer.from(type, 'ascii'), Buffer.from([payload.length, 0, 0, 0]), payload, padding]);
+  };
+  const vp8x = chunk('VP8X', Buffer.alloc(10));
+  const exif = chunk('EXIF', Buffer.from('private metadata'));
+  const riffSize = 4 + vp8x.length + exif.length;
+  const input = Buffer.concat([
+    Buffer.from('RIFF', 'ascii'),
+    Buffer.from([riffSize & 0xff, (riffSize >> 8) & 0xff, (riffSize >> 16) & 0xff, (riffSize >> 24) & 0xff]),
+    Buffer.from('WEBP', 'ascii'),
+    vp8x,
+    exif,
+  ]);
+  const output = stripPrivateMetadata(input, 'webp');
+  assert.equal(output.subarray(0, 4).toString('ascii'), 'RIFF');
+  assert.equal(output.subarray(8, 12).toString('ascii'), 'WEBP');
+  assert.equal(output.includes(Buffer.from('EXIF', 'ascii')), false);
+  assert.equal(output.indexOf('WEBP'), 8);
+  assert.equal(output.indexOf('WEBP', 12), -1);
+  assert.equal(output.length, 12 + vp8x.length);
+});

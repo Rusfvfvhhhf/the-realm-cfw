@@ -168,7 +168,7 @@ function stripWebpMetadata(buffer) {
   const body = Buffer.concat(kept);
   const header = Buffer.from(buffer.subarray(0, 12));
   header.writeUInt32LE(body.length + 4, 4);
-  return Buffer.concat([header, Buffer.from('WEBP', 'ascii'), body]);
+  return Buffer.concat([header, body]);
 }
 
 function stripGifMetadata(buffer) {
