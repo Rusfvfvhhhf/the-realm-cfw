@@ -10,7 +10,7 @@
     "serve": "node server/index.mjs",
     "test": "node --test",
     "test:security": "node --test test/security.test.mjs",
-    "security:check": "node scripts/security-check.mjs && node scripts/check-media-metadata.mjs dist data/uploads ../site/uploads",
+    "security:check": "node scripts/security-check.mjs && node scripts/check-media-metadata.mjs dist data/uploads ../site/uploads && node scripts/check-pages-base-path.mjs",
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
     "reset-password": "node scripts/reset-password.mjs"
   },
