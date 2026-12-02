@@ -299,7 +299,7 @@ test('times out a stalled outbox handler without blocking the worker loop', asyn
     },
   };
   const worker = createOutboxWorker(store, {
-    runJob: () => new Promise(() => {}),
+    runJob: () => new Promise((resolve) => setTimeout(() => resolve({ ok: false, error: 'late completion' }), 250)),
     timeoutMs: 40,
   });
   const started = Date.now();
